@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" role="img" aria-label="CityPulse">
+  <mask id="pulse-cut">
+    <rect width="64" height="64" fill="#fff"/>
+    <path fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M15 25.5h8.5l3.6-8.5 5.8 17 4-10.5 2.6 2h9.5"/>
+  </mask>
+  <path fill="currentColor" mask="url(#pulse-cut)" d="M32 3C19.85 3 10 12.62 10 24.5 10 40.6 32 61 32 61s22-20.4 22-36.5C54 12.62 44.15 3 32 3Z"/>
+  <text x="66" y="42" fill="currentColor" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.5">CityPulse</text>
+</svg>

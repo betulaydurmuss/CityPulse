@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CityPulse Style Guide</title>
+    <link rel="icon" href="../favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap"
+    />
+    <link rel="stylesheet" href="../tokens/tokens.css" />
+    <link rel="stylesheet" href="components.css" />
+    <style>
+      .guide {
+        max-width: var(--cp-content-width);
+        margin: 0 auto;
+        padding: var(--cp-space-6) var(--cp-space-4) var(--cp-space-7);
+      }
+
+      .guide header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--cp-space-4);
+        margin-bottom: var(--cp-space-6);
+      }
+
+      .guide header img {
+        height: 44px;
+      }
+
+      .guide section {
+        margin-bottom: var(--cp-space-7);
+      }
+
+      .guide h2 {
+        font-size: var(--cp-text-xl);
+        padding-bottom: var(--cp-space-2);
+        border-bottom: 1px solid var(--cp-border);
+        margin-bottom: var(--cp-space-5);
+      }
+
+      .guide p.lede {
+        max-width: 68ch;
+        color: var(--cp-text-muted);
+      }
+
+      .grid {
+        display: grid;
+        gap: var(--cp-space-4);
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+
+      .swatch {
+        overflow: hidden;
+        border: 1px solid var(--cp-border);
+        border-radius: var(--cp-radius-md);
+        background: var(--cp-surface);
+      }
+
+      .swatch__chip {
+        height: 72px;
+        background: var(--chip);
+      }
+
+      .swatch__meta {
+        display: grid;
+        padding: var(--cp-space-3);
+        font-size: var(--cp-text-sm);
+      }
+
+      .swatch__meta code {
+        color: var(--cp-text-muted);
+        font-family: var(--cp-font-mono);
+        font-size: var(--cp-text-xs);
+      }
+
+      .logos {
+        display: grid;
+        gap: var(--cp-space-4);
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      }
+
+      .logo-tile {
+        display: grid;
+        place-items: center;
+        min-height: 140px;
+        padding: var(--cp-space-5);
+        border: 1px solid var(--cp-border);
+        border-radius: var(--cp-radius-md);
+        background: var(--cp-surface);
+      }
+
+      .logo-tile--dark {
+        background: var(--cp-night);
+        border-color: var(--cp-night);
+      }
+
+      .logo-tile img {
+        max-width: 100%;
+        height: 52px;
+      }
+
+      .logo-tile--mono {
+        color: var(--cp-ink);
+      }
+
+      .logo-tile figcaption {
+        margin-top: var(--cp-space-3);
+        color: var(--cp-text-muted);
+        font-size: var(--cp-text-xs);
+      }
+
+      .logo-tile--dark figcaption {
+        color: #9ca3af;
+      }
+
+      .type-row {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        gap: var(--cp-space-4);
+        align-items: baseline;
+        padding: var(--cp-space-3) 0;
+        border-bottom: 1px solid var(--cp-border);
+      }
+
+      .type-row code {
+        color: var(--cp-text-muted);
+        font-family: var(--cp-font-mono);
+        font-size: var(--cp-text-xs);
+      }
+
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--cp-space-3);
+        align-items: center;
+      }
+
+      .map-mock {
+        position: relative;
+        min-height: 220px;
+        border-radius: var(--cp-radius-md);
+        background:
+          radial-gradient(circle at 30% 40%, #dfe8ec 0 18%, transparent 19%),
+          radial-gradient(circle at 70% 60%, #dfe8ec 0 22%, transparent 23%),
+          #eaf0f2;
+      }
+
+      .map-mock .cp-legend {
+        position: absolute;
+        right: var(--cp-space-4);
+        bottom: var(--cp-space-4);
+      }
+
+      @media (width <= 640px) {
+        .type-row {
+          grid-template-columns: 1fr;
+          gap: var(--cp-space-1);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="guide">
+      <header>
+        <img src="../logo/logo-light.svg" alt="CityPulse" />
+        <span class="cp-tag">Style guide · v1</span>
+      </header>
+
+      <section>
+        <h2>Principles</h2>
+        <p class="lede">
+          Light first, calm and data-led. Colour carries meaning and nothing else: a fixed
+          palette identifies the six pilot cities, a status scale describes air quality, and the
+          coral accent marks the one action that matters on a screen. Numbers are set in a
+          monospace face so columns line up and comparisons read at a glance.
+        </p>
+      </section>
+
+      <section>
+        <h2>Logo</h2>
+        <p class="lede">
+          A map pin with a pulse running through it: the city and its rhythm. The wordmark
+          splits into City in ink and Pulse in coral.
+        </p>
+        <div class="logos">
+          <figure class="logo-tile">
+            <img src="../logo/logo-light.svg" alt="CityPulse logo on light background" />
+            <figcaption>logo-light.svg</figcaption>
+          </figure>
+          <figure class="logo-tile logo-tile--dark">
+            <img src="../logo/logo-dark.svg" alt="CityPulse logo on dark background" />
+            <figcaption>logo-dark.svg</figcaption>
+          </figure>
+          <figure class="logo-tile logo-tile--mono">
+            <img src="../logo/logo-mono.svg" alt="Single colour CityPulse logo" />
+            <figcaption>logo-mono.svg · currentColor</figcaption>
+          </figure>
+          <figure class="logo-tile">
+            <img src="../logo/icon.svg" alt="CityPulse icon" />
+            <figcaption>icon.svg · favicon/</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2>Colour</h2>
+        <div class="grid">
+          <div class="swatch" style="--chip: var(--cp-coral)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Pulse · primary<code>#FF5A4E · hover #E8463B</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-teal)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">City · secondary<code>#0F766E</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-ink)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Ink · text<code>#1B2430</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-night)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Night · map dark mode<code>#111827</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-bg)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Background<code>#F5F7F8</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-surface)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Surface<code>#FFFFFF</code></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Air quality scale</h2>
+        <p class="lede">
+          Reserved for air quality. Always paired with a text label so the state never depends
+          on colour alone, and never reused for chart series.
+        </p>
+        <div class="row">
+          <span class="cp-aq cp-aq--good">Good</span>
+          <span class="cp-aq cp-aq--moderate">Moderate</span>
+          <span class="cp-aq cp-aq--sensitive">Unhealthy for sensitive groups</span>
+          <span class="cp-aq cp-aq--unhealthy">Unhealthy</span>
+          <span class="cp-aq cp-aq--very-unhealthy">Very unhealthy</span>
+        </div>
+      </section>
+
+      <section>
+        <h2>City palette</h2>
+        <p class="lede">
+          Each pilot city keeps its colour on every chart, whatever the filter. The order was
+          checked for colour-vision deficiency on adjacent pairs. Four hues fall under 3:1
+          against white, so charts using them always carry direct labels or a table view.
+        </p>
+        <div class="grid">
+          <div class="swatch" style="--chip: var(--cp-city-34)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Istanbul · 34<code>#257DE0</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-city-06)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Ankara · 06<code>#F47230</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-city-35)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Izmir · 35<code>#00B894</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-city-16)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Bursa · 16<code>#F2A600</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-city-07)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Antalya · 07<code>#EE7FAC</code></div>
+          </div>
+          <div class="swatch" style="--chip: var(--cp-city-26)">
+            <div class="swatch__chip"></div>
+            <div class="swatch__meta">Eskişehir · 26<code>#008A17</code></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Typography</h2>
+        <div class="type-row">
+          <code>Space Grotesk 700</code>
+          <span style="font: 700 var(--cp-text-3xl) var(--cp-font-display)">Şehrin nabzı</span>
+        </div>
+        <div class="type-row">
+          <code>Space Grotesk 500</code>
+          <span style="font: 500 var(--cp-text-xl) var(--cp-font-display)"
+            >Compare Istanbul and Eskişehir</span
+          >
+        </div>
+        <div class="type-row">
+          <code>Inter 400</code>
+          <span
+            >Pick a city to see what it holds, how its air behaves and which provinces it
+            resembles.</span
+          >
+        </div>
+        <div class="type-row">
+          <code>JetBrains Mono 600</code>
+          <span class="cp-num" style="font-size: var(--cp-text-2xl); font-weight: 600"
+            >PM2.5 18.4 µg/m³</span
+          >
+        </div>
+      </section>
+
+      <section>
+        <h2>Buttons</h2>
+        <div class="row">
+          <button class="cp-button cp-button--primary" type="button">Generate report</button>
+          <button class="cp-button cp-button--secondary" type="button">Compare cities</button>
+          <button class="cp-button cp-button--ghost" type="button">Show sources</button>
+          <button class="cp-button cp-button--primary" type="button" disabled>Disabled</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Cards and metrics</h2>
+        <p class="lede">Sample values, for layout only.</p>
+        <div class="grid">
+          <article class="cp-card">
+            <p class="cp-card__eyebrow">Istanbul · 34</p>
+            <h3>Population</h3>
+            <div class="cp-metric">
+              <span class="cp-metric__value">15.7<span class="cp-metric__unit">million</span></span>
+              <span class="cp-metric__note">TÜİK ADNKS 2025</span>
+            </div>
+          </article>
+          <article class="cp-card">
+            <p class="cp-card__eyebrow">Today</p>
+            <div class="cp-metric">
+              <span class="cp-metric__label">PM2.5, daily mean</span>
+              <span class="cp-metric__value">18.4<span class="cp-metric__unit">µg/m³</span></span>
+              <span class="cp-aq cp-aq--moderate">Moderate</span>
+            </div>
+          </article>
+          <article class="cp-card">
+            <p class="cp-card__eyebrow">Cluster</p>
+            <h3>Dense, well served</h3>
+            <p style="margin: 0; color: var(--cp-text-muted)">
+              Most similar: <span class="cp-tag">Kocaeli</span> <span class="cp-tag">Bursa</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>Map legend</h2>
+        <div class="map-mock">
+          <div class="cp-legend">
+            <span class="cp-legend__title">Points of interest</span>
+            <span class="cp-legend__item" style="--cp-swatch: var(--cp-teal)"
+              ><span class="cp-legend__swatch"></span>Park</span
+            >
+            <span class="cp-legend__item" style="--cp-swatch: var(--cp-coral)"
+              ><span class="cp-legend__swatch"></span>Hospital</span
+            >
+            <span class="cp-legend__item" style="--cp-swatch: var(--cp-ink)"
+              ><span class="cp-legend__swatch"></span>University</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>States</h2>
+        <div class="grid">
+          <div class="cp-card" aria-busy="true">
+            <p class="cp-card__eyebrow">Loading</p>
+            <div class="cp-skeleton" style="height: 18px; width: 60%; margin-bottom: 10px"></div>
+            <div class="cp-skeleton" style="height: 36px; width: 40%"></div>
+          </div>
+          <div class="cp-state">
+            <span class="cp-state__title">No anomalies in this period</span>
+            <span>Try a longer date range.</span>
+          </div>
+          <div class="cp-state cp-state--error" role="alert">
+            <span class="cp-state__title">Could not load air quality</span>
+            <button class="cp-button cp-button--secondary" type="button">Try again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

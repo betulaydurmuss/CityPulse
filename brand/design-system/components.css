@@ -1,0 +1,271 @@
+/*
+ * Base component styles built on tokens.css. Shared by the style guide and
+ * the web client so the two cannot drift apart.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: var(--cp-font-body);
+  font-size: var(--cp-text-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--cp-font-display);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--cp-space-3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cp-focus);
+  outline-offset: 2px;
+}
+
+.cp-num {
+  font-family: var(--cp-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+.cp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  min-height: 40px;
+  padding: 0 var(--cp-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--cp-radius-sm);
+  font: 600 var(--cp-text-sm) / 1 var(--cp-font-body);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.cp-button--primary {
+  background: var(--cp-coral);
+  color: var(--cp-text-on-accent);
+}
+
+.cp-button--primary:hover {
+  background: var(--cp-coral-hover);
+}
+
+.cp-button--secondary {
+  background: var(--cp-surface);
+  border-color: var(--cp-border-strong);
+  color: var(--cp-text);
+}
+
+.cp-button--secondary:hover {
+  border-color: var(--cp-ink);
+}
+
+.cp-button--ghost {
+  background: transparent;
+  color: var(--cp-teal);
+}
+
+.cp-button--ghost:hover {
+  background: var(--cp-teal-soft);
+}
+
+.cp-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Card */
+.cp-card {
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-md);
+  box-shadow: var(--cp-shadow-card);
+  padding: var(--cp-space-5);
+}
+
+.cp-card__eyebrow {
+  margin: 0 0 var(--cp-space-1);
+  color: var(--cp-text-muted);
+  font-size: var(--cp-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Metric box */
+.cp-metric {
+  display: grid;
+  gap: var(--cp-space-1);
+}
+
+.cp-metric__label {
+  color: var(--cp-text-muted);
+  font-size: var(--cp-text-sm);
+}
+
+.cp-metric__value {
+  font-family: var(--cp-font-mono);
+  font-size: var(--cp-text-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-metric__unit {
+  margin-left: var(--cp-space-1);
+  color: var(--cp-text-muted);
+  font-size: var(--cp-text-sm);
+  font-weight: 400;
+}
+
+.cp-metric .cp-aq {
+  justify-self: start;
+}
+
+.cp-metric__note {
+  color: var(--cp-text-muted);
+  font-size: var(--cp-text-xs);
+}
+
+/* Air quality badge: dot + label, never colour alone */
+.cp-aq {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-1) var(--cp-space-3);
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-pill);
+  background: var(--cp-surface);
+  font-size: var(--cp-text-sm);
+  font-weight: 500;
+}
+
+.cp-aq::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cp-aq-color);
+}
+
+.cp-aq--good {
+  --cp-aq-color: var(--cp-aq-good);
+}
+
+.cp-aq--moderate {
+  --cp-aq-color: var(--cp-aq-moderate);
+}
+
+.cp-aq--sensitive {
+  --cp-aq-color: var(--cp-aq-sensitive);
+}
+
+.cp-aq--unhealthy {
+  --cp-aq-color: var(--cp-aq-unhealthy);
+}
+
+.cp-aq--very-unhealthy {
+  --cp-aq-color: var(--cp-aq-very-unhealthy);
+}
+
+/* Map legend */
+.cp-legend {
+  display: grid;
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-3) var(--cp-space-4);
+  border-radius: var(--cp-radius-sm);
+  background: rgb(255 255 255 / 94%);
+  box-shadow: var(--cp-shadow-raised);
+  font-size: var(--cp-text-sm);
+}
+
+.cp-legend__title {
+  font-weight: 600;
+}
+
+.cp-legend__item {
+  display: flex;
+  align-items: center;
+  gap: var(--cp-space-2);
+}
+
+.cp-legend__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--cp-swatch);
+}
+
+/* States: loading, empty, error */
+.cp-skeleton {
+  border-radius: var(--cp-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--cp-surface-sunken) 0%,
+    var(--cp-border) 50%,
+    var(--cp-surface-sunken) 100%
+  );
+  background-size: 200% 100%;
+  animation: cp-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes cp-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-skeleton {
+    animation: none;
+  }
+}
+
+.cp-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--cp-space-2);
+  padding: var(--cp-space-6) var(--cp-space-4);
+  border: 1px dashed var(--cp-border-strong);
+  border-radius: var(--cp-radius-md);
+  color: var(--cp-text-muted);
+  text-align: center;
+}
+
+.cp-state__title {
+  color: var(--cp-text);
+  font-weight: 600;
+}
+
+.cp-state--error {
+  border-style: solid;
+  border-color: var(--cp-aq-unhealthy);
+  background: #fef2f2;
+}
+
+/* Tags for cluster labels */
+.cp-tag {
+  display: inline-block;
+  padding: 2px var(--cp-space-2);
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-teal-soft);
+  color: var(--cp-teal);
+  font-size: var(--cp-text-xs);
+  font-weight: 600;
+}

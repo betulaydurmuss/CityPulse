@@ -1,0 +1,85 @@
+/*
+ * CityPulse design tokens. The web client and the style guide both read this
+ * file; values change here and nowhere else.
+ */
+:root {
+  /* Brand */
+  --cp-coral: #ff5a4e;
+  --cp-coral-hover: #e8463b;
+  --cp-teal: #0f766e;
+  --cp-teal-soft: #e6f2f1;
+  --cp-ink: #1b2430;
+  --cp-night: #111827;
+
+  /* Surfaces and text */
+  --cp-bg: #f5f7f8;
+  --cp-surface: #ffffff;
+  --cp-surface-sunken: #eef1f3;
+  --cp-border: #dde2e6;
+  --cp-border-strong: #c3cad1;
+  --cp-text: #1b2430;
+  --cp-text-muted: #5b6673;
+  --cp-text-on-accent: #ffffff;
+  --cp-focus: #0f766e;
+
+  /* Air quality status scale. Always shown with a label, never colour alone. */
+  --cp-aq-good: #16a34a;
+  --cp-aq-moderate: #eab308;
+  --cp-aq-sensitive: #f97316;
+  --cp-aq-unhealthy: #dc2626;
+  --cp-aq-very-unhealthy: #7c3aed;
+
+  /* Fixed city palette (light surface). Identity, never rank.
+     Four of these sit under 3:1 on white, so charts that use them carry
+     direct labels or a table view. */
+  --cp-city-34: #257de0; /* Istanbul */
+  --cp-city-06: #f47230; /* Ankara */
+  --cp-city-35: #00b894; /* Izmir */
+  --cp-city-16: #f2a600; /* Bursa */
+  --cp-city-07: #ee7fac; /* Antalya */
+  --cp-city-26: #008a17; /* Eskisehir */
+  --cp-city-other: #8a94a0;
+
+  /* Typography */
+  --cp-font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --cp-font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --cp-font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+
+  --cp-text-xs: 0.75rem;
+  --cp-text-sm: 0.875rem;
+  --cp-text-md: 1rem;
+  --cp-text-lg: 1.125rem;
+  --cp-text-xl: 1.375rem;
+  --cp-text-2xl: 1.75rem;
+  --cp-text-3xl: 2.25rem;
+
+  /* Spacing (4px base) */
+  --cp-space-1: 0.25rem;
+  --cp-space-2: 0.5rem;
+  --cp-space-3: 0.75rem;
+  --cp-space-4: 1rem;
+  --cp-space-5: 1.5rem;
+  --cp-space-6: 2rem;
+  --cp-space-7: 3rem;
+
+  /* Shape and depth */
+  --cp-radius-sm: 6px;
+  --cp-radius-md: 10px;
+  --cp-radius-lg: 16px;
+  --cp-radius-pill: 999px;
+  --cp-shadow-card: 0 1px 2px rgb(27 36 48 / 6%), 0 4px 12px rgb(27 36 48 / 6%);
+  --cp-shadow-raised: 0 8px 24px rgb(27 36 48 / 12%);
+
+  --cp-content-width: 1200px;
+}
+
+/* Night map mode: only the map surface and its overlays switch. */
+[data-map-theme="night"] {
+  --cp-map-bg: var(--cp-night);
+  --cp-city-34: #338ced;
+  --cp-city-06: #e76624;
+  --cp-city-35: #00a888;
+  --cp-city-16: #d28e05;
+  --cp-city-07: #e24d8b;
+  --cp-city-26: #0aac23;
+}
