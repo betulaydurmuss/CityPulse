@@ -162,6 +162,23 @@ DATABASE_URL=postgresql+psycopg://citypulse:change-me@127.0.0.1:5433/citypulse \
 cd web && npm install && npm run dev
 ```
 
+The dev server proxies `/api` to `http://localhost:8000`; set `API_URL` to point it
+elsewhere (for example `API_URL=http://localhost:8080` to use the Compose stack).
+
+The web client has its own checks:
+
+```sh
+cd web
+npm run test                # Vitest unit tests
+npx playwright install chromium
+npm run e2e                 # Playwright, every page of every pilot city in TR and EN
+```
+
+The end-to-end tests run against the production build with a mocked API
+(`web/e2e/mockApi.ts`), so they need neither the database nor the raw data. Small
+responses are real API output in `web/e2e/fixtures/api.json`; long daily series
+are generated deterministically, and the clock is fixed to 14 December 2026.
+
 `make lint` and `make test` run the same checks as the pre-commit hooks. The API
 tests create and drop their own database, `citypulse_test`, on the Compose
 server (override with `TEST_DATABASE_URL`) and are skipped when it is not running.

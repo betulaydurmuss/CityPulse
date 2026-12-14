@@ -1,4 +1,4 @@
-.PHONY: setup lint format test up down data process models migrate load
+.PHONY: setup lint format test up down data process models migrate load e2e
 
 setup:
 	uv sync
@@ -20,6 +20,10 @@ format:
 
 test:
 	uv run pytest
+	npm --prefix web run test
+
+e2e:
+	npm --prefix web run e2e
 
 up:
 	docker compose up --build
