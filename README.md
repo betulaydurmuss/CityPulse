@@ -125,6 +125,14 @@ Each model writes a card to `reports/`: `model_card_clustering.md`,
 `02_clustering`, `03_anomaly` and `04_forecasting` draw the figures in
 `reports/figures/`.
 
+Then the database. Start it, apply the schema and load everything above
+(about 20 seconds):
+
+```sh
+docker compose up -d db
+make load                   # alembic upgrade head, then python -m api.load
+```
+
 Then the application:
 
 ```sh
@@ -139,11 +147,14 @@ For development without Docker:
 
 ```sh
 uv sync                     # Python environment
-uv run uvicorn api.main:app --reload
+DATABASE_URL=postgresql+psycopg://citypulse:change-me@127.0.0.1:5433/citypulse \
+  uv run uvicorn api.main:app --reload
 cd web && npm install && npm run dev
 ```
 
-`make lint` and `make test` run the same checks as the pre-commit hooks.
+`make lint` and `make test` run the same checks as the pre-commit hooks. The API
+tests create and drop their own database, `citypulse_test`, on the Compose
+server (override with `TEST_DATABASE_URL`) and are skipped when it is not running.
 
 ## Limitations
 

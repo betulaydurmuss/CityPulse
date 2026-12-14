@@ -1,4 +1,4 @@
-.PHONY: setup lint format test up down data process models
+.PHONY: setup lint format test up down data process models migrate load
 
 setup:
 	uv sync
@@ -37,3 +37,12 @@ models:
 	uv run python -m ml.clustering
 	uv run python -m ml.anomaly
 	uv run python -m ml.forecasting
+
+# Against the Compose database on localhost; see DB_PORT in .env.
+DB_URL ?= postgresql+psycopg://citypulse:change-me@127.0.0.1:5433/citypulse
+
+migrate:
+	DATABASE_URL=$(DB_URL) uv run alembic upgrade head
+
+load: migrate
+	DATABASE_URL=$(DB_URL) uv run python -m api.load
