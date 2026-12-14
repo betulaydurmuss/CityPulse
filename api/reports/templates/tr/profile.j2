@@ -11,4 +11,6 @@ Profil beş boyuttan oluşur; her gösterge iller arasında 0–100 aralığına
 TomTom trafik göstergeleri ile tahmin ve olağan dışı gün göstergeleri yalnızca 6 pilot şehirde bulunduğundan bu şehirler arasında ölçeklendi.
 {% if not p.uses_life_index %}
 TÜİK İllerde Yaşam Endeksi (2015) verisi henüz yüklenmediği için sağlık ve eğitim alt endeksleri skora katılmadı.
+{% else %}
+Sağlık ve eğitim alt endeksleri TÜİK İllerde Yaşam Endeksi'nden gelir ve 2015 yılına aittir.
 {% endif %}

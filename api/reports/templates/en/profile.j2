@@ -11,4 +11,6 @@ The profile has five dimensions. Each indicator is scaled to 0–100 across the 
 TomTom traffic, the forecast trend and unusual days exist only for the six pilot cities, so those indicators are scaled among the pilots.
 {% if not p.uses_life_index %}
 The TÜİK Provincial Life Index (2015) has not been loaded yet, so its health and education sub-indices are not part of the score.
+{% else %}
+The health and education sub-indices come from the TÜİK Provincial Life Index and date from 2015.
 {% endif %}
