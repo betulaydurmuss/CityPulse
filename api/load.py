@@ -39,6 +39,8 @@ BATCH = 5_000
 EQUAL_AREA_CRS = "EPSG:6933"
 FORECAST_METHODS = ("persistence", "seasonal_naive", "linear", "ridge", "random_forest")
 OSM_YEAR = 2026
+LIFE_INDEX = MANUAL / "tuik" / "life_index_2015.csv"
+LIFE_INDEX_YEAR = 2015
 INDICATOR_SOURCES = (
     (re.compile(r"_mean$|^good_aqi_day_share$"), "CAMS", CROSS_SECTION_YEAR),
     (re.compile(r"^population$|^density$"), "TÜİK", CROSS_SECTION_YEAR),
@@ -172,7 +174,24 @@ def indicator_rows() -> pd.DataFrame:
         sources.append((match[1], match[2]))
     long["source"] = [s for s, _ in sources]
     long["year"] = [y for _, y in sources]
-    return long
+    return pd.concat([long, life_index_rows()], ignore_index=True)
+
+
+def life_index_rows() -> pd.DataFrame:
+    """TÜİK Provincial Life Index 2015: the 11 dimension indices (0-1) per province.
+
+    The file is optional; without it the score leaves the sub-indices out and
+    the report says so.
+    """
+    if not LIFE_INDEX.exists():
+        log.warning("no %s; the Life Index is left out", LIFE_INDEX.name)
+        return pd.DataFrame(columns=["plate", "indicator", "value", "source", "year"])
+    frame = pd.read_csv(LIFE_INDEX).drop(columns=["name"])
+    long = frame.melt(id_vars="plate", var_name="dimension", value_name="value")
+    long["indicator"] = "life_index_" + long.pop("dimension")
+    long["source"] = "TÜİK İllerde Yaşam Endeksi"
+    long["year"] = LIFE_INDEX_YEAR
+    return long[["plate", "indicator", "value", "source", "year"]]
 
 
 def air_hourly_rows() -> pd.DataFrame:
