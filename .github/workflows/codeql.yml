@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: read
-  security-events: write
+  actions: read
 
 jobs:
   analyze:
@@ -21,8 +21,29 @@ jobs:
         language: [python, javascript-typescript, actions]
     steps:
       - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.language }}
           queries: security-and-quality
-      - uses: github/codeql-action/analyze@v3
+      # Code scanning uploads need GitHub Advanced Security on a private
+      # repository, so the results are kept as an artifact instead.
+      - uses: github/codeql-action/analyze@v4
+        with:
+          upload: never
+          output: sarif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: codeql-${{ matrix.language }}
+          path: sarif
+          retention-days: 30
+      - name: Fail on security alerts
+        run: |
+          query='[.runs[]
+            | ([.tool.driver.rules[]?, .tool.extensions[]?.rules[]?]
+               | map({(.id): (.properties.tags // [])}) | add // {}) as $tags
+            | .results[]
+            | select(($tags[.ruleId] // []) | index("security"))
+            | "\(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"]'
+          findings=$(jq -s "map($query) | add" sarif/*.sarif)
+          echo "$findings" | jq -r '.[]'
+          test "$(echo "$findings" | jq length)" -eq 0
