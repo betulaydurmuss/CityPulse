@@ -8,7 +8,7 @@ authors = [{ name = "Betülay Durmuş" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.115",
-    "uvicorn[standard]>=0.32",
+    "uvicorn[standard]>=0.56.0",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
     "apscheduler>=3.10,<4",
@@ -29,7 +29,7 @@ dependencies = [
     "joblib>=1.6.0",
     "kneed>=0.9.0",
     "sqlalchemy>=2.0",
-    "psycopg[binary]>=3.2",
+    "psycopg[binary]>=3.3.10",
     "alembic>=1.14",
     "geoalchemy2>=0.16",
     "slowapi>=0.1.9",
