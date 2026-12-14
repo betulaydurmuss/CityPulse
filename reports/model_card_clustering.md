@@ -8,7 +8,7 @@ Group Turkey's 81 provinces by how life there looks in the data, so each pilot c
 
 ## Data
 
-`data/processed/provinces.parquet`: population density (TÜİK 2025), annual pollutant means and the share of clean-air days at each capital (CAMS 2025), facilities per 100,000 people, transit stops per km² and green space per person (OpenStreetMap). The Provincial Life Index (2015) is not in this run.
+`data/processed/provinces.parquet`: population density (TÜİK 2025), annual pollutant means and the share of clean-air days at each capital (CAMS 2025), facilities per 100,000 people, transit stops per km² and green space per person (OpenStreetMap). The Provincial Life Index (2015) is not in this run: it is ten years older than the other inputs.
 
 ## Preparation
 

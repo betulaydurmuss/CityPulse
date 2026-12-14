@@ -48,7 +48,7 @@ betiği vardır; `make data` (ya da `uv run python -m pipeline`) bunları sıray
 | D5 | Trafik, şehir özeti | [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/) | `data/manual/tomtom_2025.csv` | Sıkışıklık, 10 km yolculuk süresi, zirve saat hızı; 11 Türk şehri | Kaynak belirtilerek, akademik kullanım |
 | D6 | Mekânlar ve yeşil alan | OpenStreetMap, [Geofabrik özütü](https://download.geofabrik.de/europe/turkey.html) üzerinden | `fetch_osm` | Türkiye'nin tamamı için 21 POI kategorisi ve park poligonları | ODbL, © OpenStreetMap katkıcıları |
 | D7 | Nüfus | [TÜİK Nüfus İstatistikleri Portalı](https://nip.tuik.gov.tr/) (ADNKS) | `fetch_population` | 81 il, 2025'e kadar yayımlanan bütün yıllar | Kamu verisi, kaynak belirtilerek |
-| D8 | İllerde Yaşam Endeksi | [TÜİK](https://veriportali.tuik.gov.tr/) | elle indirme | 81 il, 11 boyutta 41 gösterge, 2015 | Kamu verisi, kaynak belirtilerek |
+| D8 | İllerde Yaşam Endeksi | [TÜİK](https://veriportali.tuik.gov.tr/), bülten 24561; değerler Özbek (2019) Ek 1'den | `data/manual/tuik/life_index_2015.csv` | 81 il, 11 boyutun endeks değerleri (0–1), 2015 | Kamu verisi, kaynak belirtilerek |
 | D9 | Şehir tanıtımları | Wikipedia REST API | `fetch_wikipedia` | Türkçe ve İngilizce giriş paragrafı | CC BY-SA 4.0 |
 | — | Sınırlar | [geoBoundaries](https://www.geoboundaries.org/) gbOpen ADM1 ve ADM2, il merkezleri Wikidata'dan | `fetch_boundaries` | 81 il, 973 ilçe | ODbL; Wikidata CC0 |
 
@@ -146,13 +146,17 @@ diğeriyle eşittir.
 
 **Yaşam profili (eşit ağırlık, 81 il).**
 
-- **Pilotların yeri:** Antalya 65 (2.), İzmir 47 (12.), Ankara 41 (23.),
-  İstanbul 39 (26.), Bursa 36 (32.), Eskişehir 35 (34.).
+- **Pilotların yeri:** Antalya 66 (2.), Bursa 52 (9.), Ankara 51 (11.),
+  İzmir 50 (13.), İstanbul 48 (18.), Eskişehir 37 (36.).
+- **Yaşam Endeksi'nin etkisi:** TÜİK'in sağlık ve eğitim alt endeksleri,
+  OpenStreetMap'in eksik saydığı hastane ve okulları dengeler. Bursa'nın
+  olanaklar skoru 11'den 37'ye, Antalya'nınki 22'den 45'e çıkar. Genel sıralama
+  ise az değişir (ρ = 0,98).
 - **Kişi başı ölçülerin etkisi:** Bu ölçüler küçük ve turistik illeri öne
   çıkarır; örneğin Nevşehir birinci olur. Model kartı bunu tartışır.
-- **Ağırlıklara duyarlılık:** 2.000 rastgele ağırlıklandırmada Antalya ilk
-  13'te kalır, Bursa ise 8. ile 65. arasında değişir. Ortanca il 23 sıradan
-  fazla oynar. Sıralamada ağırlıkları okuyucunun seçmesinin nedeni budur
+- **Ağırlıklara duyarlılık:** 2.000 rastgele ağırlıklandırmanın %80'inde
+  Antalya ilk 9'da kalır, Bursa ise 3. ile 49. arasında değişir. Ortanca ilin
+  sırası 22 basamak oynar. Sıralamada ağırlıkları okuyucunun seçmesinin nedeni budur
   (`notebooks/06_liveability.ipynb`).
 
 **İstanbul trafiği** (`notebooks/05_traffic.ipynb`).
@@ -341,9 +345,12 @@ Sürüm yükseltmeleri sabitlenmiş yığına karşı elle yapılır.
   (İBB, Ocak 2025'e kadar). Diğer pilotlarda yalnızca TomTom 2025 özeti vardır.
 - **OpenStreetMap'in eksiksizliği değişir.** Az sayıda mekân, olanakların
   olmadığını değil, haritalamanın eksik olduğunu gösteriyor olabilir.
-- **İllerde Yaşam Endeksi (2015) henüz yüklenmedi.** TÜİK'ten elle indirilip
-  `data/manual/tuik/` altına konması gerekir. O zamana kadar skor ve rapor bu
-  verinin eksik olduğunu belirtir.
+- **İllerde Yaşam Endeksi 2015 yılına aittir.** TÜİK endeksi bir daha
+  yayımlamadı. Veri portalı otomatik indirmeye izin vermediği için 11 boyutun
+  il değerleri, TÜİK tablosunu ekinde yeniden yayımlayan Özbek (2019, Ek 1)
+  makalesinden alındı (kaynak: `data/manual/README.md`) ve TÜİK'in açıkladığı
+  genel endeksle (ör. Isparta 0,6745; Muş 0,2765) karşılaştırılarak doğrulandı.
+  Skor yalnızca sağlık ve eğitim alt endekslerini kullanır; rapor yılı yazar.
 - **Yaşam profili bir betimlemedir, hüküm değildir.** Ağırlıkları bir tercihtir
   ve kişi başı ölçüleri küçük illeri öne çıkarır.
 - **Hiçbiri sağlık tavsiyesi değildir.** Resmî ölçümler havaizleme.gov.tr
@@ -351,8 +358,8 @@ Sürüm yükseltmeleri sabitlenmiş yığına karşı elle yapılır.
 
 ## Yol haritası
 
-- TÜİK İllerde Yaşam Endeksi'ni yüklemek ve sağlık ile eğitim alt endekslerini
-  yaşam olanakları boyutuna eklemek.
+- Yaşam Endeksi'nin güvenlik ve yaşam memnuniyeti boyutlarını da skora
+  eklemeyi değerlendirmek (veri yüklü, skor şu an kullanmıyor).
 - Belediyelerin açık verisi çıktıkça diğer pilotlar için de saatlik trafik
   verisi eklemek.
 - Test hatalarının canlı kullanımla örtüşmesi için eğitim verisine hava tahmini

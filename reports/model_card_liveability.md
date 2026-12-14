@@ -12,7 +12,7 @@ Code: `api/liveability.py`. Report text: `api/reports/`.
 
 | Dimension | Indicators | Direction | Scaled across |
 |---|---|---|---|
-| Amenities | hospitals, universities, schools per 100,000 people (OSM 2026); TÜİK Provincial Life Index 2015 health and education sub-indices, if loaded (see limitations) | higher is better | 81 provinces |
+| Amenities | hospitals, universities, schools per 100,000 people (OSM 2026); TÜİK Provincial Life Index 2015 health and education sub-indices (see limitations) | higher is better | 81 provinces |
 | Transport | TomTom average congestion and 10 km travel time (2025) | lower is better | 6 pilots |
 |  | public transport stops per km² (OSM 2026) | higher is better | 81 provinces |
 | Environment | annual mean PM2.5 (CAMS 2025) | lower is better | 81 provinces |
@@ -61,9 +61,12 @@ Code: `api/liveability.py`. Report text: `api/reports/`.
   mapping is incomplete rather than that facilities are missing.
 - **The trend dimension changes daily**, because it follows the live forecast
   and the anomaly scan. The worker stores each day's report in `city_reports`.
-- **The Provincial Life Index is not in the score yet.** The score reads
-  `life_index_health` and `life_index_education` from `city_indicators` when
-  they are there, but the TÜİK files have not been downloaded into
-  `data/manual/tuik/`, so no loader writes them. The report says so. The index
-  is also from 2015, and the report would state that year.
+- **The Provincial Life Index is from 2015.** TÜİK has not published it
+  since. The loader reads `data/manual/tuik/life_index_2015.csv` (the 11
+  dimension indices for 81 provinces, transcribed from the appendix of Özbek
+  (2019), which reprints the TÜİK table, and checked against the overall index
+  that TÜİK announced). The score uses the health and education
+  sub-indices; the report states the year. Adding them raises the amenity
+  scores of provinces that OpenStreetMap undercounts (Bursa 11 → 37) and moves
+  the overall ranking little (ρ = 0.98).
 - **Equal weights are a choice, not a finding.**
