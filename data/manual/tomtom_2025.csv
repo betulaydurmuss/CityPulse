@@ -1,0 +1,12 @@
+plate,city,congestion_pct,travel_time_10km_s,rush_hour_speed_kmh,distance_15min_km,source_url,retrieved
+34,Istanbul,62.0,1374,20.7,6.6,https://www.tomtom.com/traffic-index/city/istanbul/,2026-12-14
+6,Ankara,55.8,1263,20.9,7.1,https://www.tomtom.com/traffic-index/city/ankara/,2026-12-14
+35,Izmir,54.1,1379,19.9,6.5,https://www.tomtom.com/traffic-index/city/izmir/,2026-12-14
+16,Bursa,46.9,1180,24.5,7.6,https://www.tomtom.com/traffic-index/city/bursa/,2026-12-14
+7,Antalya,53.0,1494,19.5,6.0,https://www.tomtom.com/traffic-index/city/antalya/,2026-12-14
+1,Adana,48.1,1268,24.6,7.1,https://www.tomtom.com/traffic-index/city/adana/,2026-12-14
+27,Gaziantep,36.6,1488,21.9,6.1,https://www.tomtom.com/traffic-index/city/gaziantep/,2026-12-14
+38,Kayseri,29.9,1121,29.5,8.0,https://www.tomtom.com/traffic-index/city/kayseri/,2026-12-14
+41,Kocaeli,35.0,938,30.2,9.6,https://www.tomtom.com/traffic-index/city/kocaeli/,2026-12-14
+42,Konya,37.4,1208,25.6,7.5,https://www.tomtom.com/traffic-index/city/konya/,2026-12-14
+33,Mersin,39.2,1401,23.1,6.4,https://www.tomtom.com/traffic-index/city/mersin/,2026-12-14
