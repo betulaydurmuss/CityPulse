@@ -457,7 +457,7 @@ def test_security_headers(client: TestClient) -> None:
     assert response.headers["cache-control"].startswith("public")
     assert client.get("/api/cities/0").headers["cache-control"] == "no-store"
     docs = client.get("/api/docs")
-    assert "cdn.jsdelivr.net" in docs.headers["content-security-policy"]
+    assert "https://cdn.jsdelivr.net" in docs.headers["content-security-policy"].split()
 
 
 def test_only_get_is_allowed(client: TestClient) -> None:

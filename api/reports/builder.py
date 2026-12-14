@@ -26,11 +26,13 @@ from pipeline.config import PILOT_PLATES
 TEMPLATES = Path(__file__).parent / "templates"
 SECTIONS = ("summary", "profile", "strengths", "environment", "forecast", "sources")
 LANGS = ("tr", "en")
+# Template folders by language, so no path is ever built from a request value.
+TEMPLATE_DIRS = {"tr": TEMPLATES / "tr", "en": TEMPLATES / "en"}
 
 
 @cache
 def labels(lang: str) -> dict[str, Any]:
-    data: dict[str, Any] = json.loads((TEMPLATES / lang / "labels.json").read_text("utf-8"))
+    data: dict[str, Any] = json.loads((TEMPLATE_DIRS[lang] / "labels.json").read_text("utf-8"))
     return data
 
 
@@ -65,11 +67,12 @@ def long_date(day: date, lang: str) -> str:
 @cache
 def environment(lang: str) -> jinja2.Environment:
     env = jinja2.Environment(
-        loader=jinja2.FileSystemLoader(TEMPLATES / lang),
+        loader=jinja2.FileSystemLoader(TEMPLATE_DIRS[lang]),
         undefined=jinja2.StrictUndefined,
-        # The output is plain text, not HTML: React escapes it on the page and the
-        # PDF writer escapes it for ReportLab. HTML-escaping here would show "&#34;".
-        autoescape=False,  # noqa: S701
+        # The .j2 templates produce plain text, not HTML: React escapes it on the
+        # page and the PDF writer escapes it for ReportLab. HTML-escaping here would
+        # show "&#34;". An .html template added later would be escaped.
+        autoescape=jinja2.select_autoescape(["html", "htm", "xml"], default=False),
         trim_blocks=True,
         lstrip_blocks=True,
         keep_trailing_newline=False,
