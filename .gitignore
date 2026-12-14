@@ -38,3 +38,7 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Station exports are large; they are rebuilt by hand, not committed
+data/manual/stations/*
+!data/manual/stations/.gitkeep
