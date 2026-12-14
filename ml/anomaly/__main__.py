@@ -1,0 +1,221 @@
+"""Detect unusual air quality days per pilot city: ``python -m ml.anomaly``.
+
+Writes ``data/processed/anomalies.parquet`` (one row per city, day and method
+that flagged it, with a score and a likely cause), ``reports/anomaly_overlap.csv``
+(Jaccard overlap between methods), ``reports/model_vs_station.csv`` (how far
+the modelled CAMS series sits from the stations) and
+``reports/model_card_anomaly.md``.
+"""
+
+import argparse
+import logging
+from datetime import date
+
+import numpy as np
+import pandas as pd
+
+from ml.anomaly.model import METHODS, POLLUTANTS, CityModel, explain, fit_city, jaccard
+from pipeline.config import PILOT_CITIES, PROCESSED, REPORTS
+
+log = logging.getLogger(__name__)
+NAMES = {city.plate: city.name for city in PILOT_CITIES}
+
+
+def model_vs_station(modelled: pd.DataFrame, measured: pd.DataFrame) -> pd.DataFrame:
+    """Daily CAMS against the station mean: bias, MAE and correlation."""
+    merged = modelled.merge(measured, on=["plate", "date"], suffixes=("_cams", "_station"))
+    rows = []
+    for plate, group in merged.groupby("plate"):
+        for pollutant in POLLUTANTS:
+            pair = group[[f"{pollutant}_cams", f"{pollutant}_station"]].dropna()
+            if len(pair) < 30:
+                continue
+            cams, station = pair.iloc[:, 0], pair.iloc[:, 1]
+            rows.append(
+                {
+                    "plate": plate,
+                    "city": NAMES[int(str(plate))],
+                    "pollutant": pollutant,
+                    "days": len(pair),
+                    "station_mean": station.mean(),
+                    "cams_mean": cams.mean(),
+                    "bias": (cams - station).mean(),
+                    "mae": (cams - station).abs().mean(),
+                    "pearson_r": cams.corr(station),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def _table(frame: pd.DataFrame, fmt: str = "{:.2f}") -> list[str]:
+    header = list(map(str, frame.columns))
+    lines = ["| " + " | ".join(header) + " |", "|" + " --- |" * len(header)]
+    for _, row in frame.iterrows():
+        cells = [fmt.format(v) if isinstance(v, float) else str(v) for v in row]
+        lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
+def model_card(
+    models: list[CityModel],
+    overlap: pd.DataFrame,
+    causes: pd.DataFrame,
+    bias: pd.DataFrame,
+) -> str:
+    setup = pd.DataFrame(
+        [
+            {
+                "city": NAMES[m.plate],
+                "days": m.days_available,
+                "pollutants": ", ".join(m.features),
+                "min_samples": m.min_samples,
+                "eps": m.eps,
+                "anomalies": int(m.flags["dbscan"].sum()),
+                "rate": f"{m.flags['dbscan'].mean():.1%}",
+            }
+            for m in models
+        ]
+    )
+    flagged = pd.DataFrame(
+        [{"city": NAMES[m.plate], **m.flags.sum().astype(int).to_dict()} for m in models]
+    )
+    mean_overlap = overlap.pivot_table(
+        index="method_a", columns="method_b", values="jaccard", aggfunc="mean"
+    )
+    mean_overlap = mean_overlap.loc[list(METHODS), list(METHODS)].reset_index()
+    cause_counts = causes["cause"].value_counts().rename_axis("cause").reset_index(name="days")
+    bias_view = bias[bias["pollutant"].isin(["pm10", "pm2_5", "nitrogen_dioxide"])][
+        ["city", "pollutant", "days", "station_mean", "cams_mean", "bias", "pearson_r"]
+    ]
+    return "\n".join(
+        [
+            "# Model card: unusual air quality days",
+            "",
+            f"Trained {date.today()} with `python -m ml.anomaly`.",
+            "",
+            "## Task",
+            "",
+            "Flag days whose combination of pollutant levels is unusual for that city. There "
+            "are no labels, so the result is judged by agreement between methods and by "
+            "whether weather and dust explain the flagged days.",
+            "",
+            "## Data",
+            "",
+            "Measured daily means from the National Air Quality Monitoring Network (D2): "
+            "fixed stations within 30 km of each provincial capital, averaged per city after "
+            "the cleaning in `pipeline/preprocess_stations.py`. Pollutants reported on fewer "
+            "than 60% of days are left out for that city; days missing any remaining "
+            "pollutant are skipped. Each city's vector is standardised on its own.",
+            "",
+            "## DBSCAN setup",
+            "",
+            "min_samples = 2 × dimensions. eps is the k-distance just before the knee of the "
+            "sorted k-distance curve (kneed, k = min_samples), so the first day past the bend "
+            "is already outside eps.",
+            "",
+            *_table(setup, "{:.3f}"),
+            "",
+            "## Days flagged by each method",
+            "",
+            "Isolation Forest and LOF use DBSCAN's anomaly rate as their contamination, so "
+            "those three flag about the same number of days; IQR and z-score use their usual "
+            "thresholds (1.5 × IQR, |z| > 3) on any pollutant.",
+            "",
+            *_table(flagged),
+            "",
+            "## Overlap between methods",
+            "",
+            "Jaccard index (shared days / days flagged by either), averaged over the cities.",
+            "",
+            *_table(mean_overlap.rename(columns={"method_a": "method"})),
+            "",
+            "## What explains the DBSCAN days",
+            "",
+            "Same-day context from the modelled tables: dust at or above the city's 90th "
+            "percentile, wind and boundary layer at or below the 25th percentile (stagnant "
+            "air), or a heating-season month. A day can have several causes.",
+            "",
+            *_table(cause_counts),
+            "",
+            "## Modelled (CAMS) against measured",
+            "",
+            "Daily values where both exist. Bias is CAMS minus station.",
+            "",
+            *_table(bias_view),
+            "",
+            "## Limitations",
+            "",
+            "- No ground truth: a flagged day is a day worth a look, not a confirmed event.",
+            "- Stations change over time; the city mean on a day depends on which ones report.",
+            "- Causes are rules on daily means, not attribution.",
+            "",
+        ]
+    )
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args(argv)
+    measured = pd.read_parquet(PROCESSED / "stations_daily.parquet")
+    modelled = pd.read_parquet(PROCESSED / "daily.parquet")
+
+    models, overlaps, rows, cause_rows = [], [], [], []
+    for city in PILOT_CITIES:
+        daily = measured[measured["plate"] == city.plate]
+        if daily.empty:
+            log.warning("anomaly: no station data for %s", city.name)
+            continue
+        model = fit_city(city.plate, daily)
+        models.append(model)
+
+        overlap = (
+            jaccard(model.flags)
+            .rename_axis("method_a")
+            .reset_index()
+            .melt(id_vars="method_a", var_name="method_b", value_name="jaccard")
+        )
+        overlaps.append(overlap.assign(plate=city.plate))
+
+        context = modelled[modelled["plate"] == city.plate].set_index("date")
+        dbscan_days = model.flags[model.flags["dbscan"]]
+        causes = explain(dbscan_days, context)
+        cause_rows.append(causes.to_frame().assign(plate=city.plate))
+
+        for method in METHODS:
+            days = model.flags.index[model.flags[method]]
+            score = model.scores.get(method)
+            for day in days:
+                rows.append(
+                    {
+                        "plate": city.plate,
+                        "date": day,
+                        "method": method,
+                        "score": float(score.loc[day]) if score is not None else np.nan,
+                        "cause": causes.get(day, None) if method == "dbscan" else None,
+                    }
+                )
+        log.info(
+            "anomaly: %s, %d days, eps %.2f, %d DBSCAN anomalies",
+            city.name,
+            model.days_available,
+            model.eps,
+            int(model.flags["dbscan"].sum()),
+        )
+
+    anomalies = pd.DataFrame(rows)
+    anomalies.to_parquet(PROCESSED / "anomalies.parquet", index=False)
+    overlap_all = pd.concat(overlaps, ignore_index=True)
+    overlap_all.to_csv(
+        REPORTS / "anomaly_overlap.csv", index=False, float_format="%.4f", lineterminator="\n"
+    )
+    bias = model_vs_station(modelled, measured)
+    bias.to_csv(
+        REPORTS / "model_vs_station.csv", index=False, float_format="%.3f", lineterminator="\n"
+    )
+    card = model_card(models, overlap_all, pd.concat(cause_rows), bias)
+    (REPORTS / "model_card_anomaly.md").write_text(card, encoding="utf-8", newline="\n")
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+    main()
