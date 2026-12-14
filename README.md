@@ -189,60 +189,59 @@ docs/       course report, slides, screenshots
 
 ## Running it locally
 
-Data first. The full fetch takes an hour or more on a home connection, mostly
-the OpenStreetMap extract and the İBB traffic files; processing takes seconds.
+On a clean clone, two commands bring up the whole system:
 
 ```sh
-make data                   # fetch every source, then clean and build features
-make process                # only rebuild data/processed and the quality report
-```
-
-The processing steps write `data/processed/daily.parquet` (one row per pilot
-city and day), `features_daily.parquet` (lags, rolling means, calendar flags),
-`provinces.parquet` (81 provinces) and `reports/data_quality.md`. The
-exploratory notebook is `notebooks/01_eda.ipynb`.
-
-Then the models. Clustering and anomaly detection take seconds; the forecast
-takes about ten minutes, most of it the Random Forest search.
-
-```sh
-make models
-```
-
-Each model writes a card to `reports/`: `model_card_clustering.md`,
-`model_card_anomaly.md` and `model_card_forecasting.md`. The notebooks
-`02_clustering`, `03_anomaly` and `04_forecasting` draw the figures in
-`reports/figures/`. `05_traffic`, `06_liveability` and `07_report` read from the
-database, so run them after the load step below. `07_report` also writes the
-two sample PDFs in `docs/`.
-
-Then the database. Start it, apply the schema and load everything above
-(about 20 seconds):
-
-```sh
-docker compose up -d db
-make load                   # alembic upgrade head, then python -m api.load
-```
-
-The worker container refreshes the pilots every morning: at 06:30 it stores
-the previous day's CAMS air quality and weather and issues a seven-day forecast;
-at 07:00 it scores the past week's station readings against the anomaly model.
-It reads the trained models from `models/`. Either job can be run by hand:
-
-```sh
-uv run python -m worker.main --once refresh
-uv run python -m worker.main --once scan
-```
-
-Then the application:
-
-```sh
+make data                   # fetch, clean and build features, then train the models
 cp .env.example .env
-docker compose up --build
+docker compose up --build   # database, API, worker, web; loads the data on first start
 ```
 
 The client is served on <http://localhost:8080> and the API documentation on
-<http://localhost:8080/api/docs>.
+<http://localhost:8080/api/docs>. The full fetch takes an hour or more on a
+home connection, mostly for the OpenStreetMap extract and the İBB traffic
+files. Processing takes seconds. The forecast search takes about ten minutes.
+
+`make data` runs two steps, which can also be run on their own:
+
+```sh
+make fetch                  # every source, then clean and build features
+make process                # only rebuild data/processed and the quality report
+make models                 # clustering, anomaly detection, forecasting
+```
+
+Processing writes `data/processed/daily.parquet` (one row per pilot city and
+day), `features_daily.parquet` (lags, rolling means and calendar flags),
+`provinces.parquet` (81 provinces) and `reports/data_quality.md`. Each model
+writes a card to `reports/`. The cards are `model_card_clustering.md`,
+`model_card_anomaly.md`, `model_card_forecasting.md` and
+`model_card_liveability.md`.
+
+On its first start, the `loader` service applies the schema and loads
+everything into PostGIS. This takes about 20 seconds. It then runs the
+worker's three jobs once, so the live forecast and the reports exist straight
+away. Later starts skip the load. To reload by hand after re-running the
+pipeline, use `make load`, which runs `alembic upgrade head` and then
+`python -m api.load`.
+
+The worker container refreshes the pilots every morning:
+
+- **06:30:** stores the previous day's CAMS air quality and weather, and issues
+  a seven-day forecast.
+- **07:00:** scores the past week's station readings against the anomaly model.
+- **07:30:** writes the day's report for each pilot in both languages.
+
+The worker reads the trained models from `models/`. Any job can be run by
+hand:
+
+```sh
+uv run python -m worker.main --once refresh   # or scan, report
+```
+
+Notebooks: `01_eda` reads `data/processed`. `02_clustering`, `03_anomaly` and
+`04_forecasting` draw the figures in `reports/figures/`. `05_traffic`,
+`06_liveability` and `07_report` read the database, and `07_report` also writes
+the two sample PDFs in `docs/`.
 
 For development without Docker:
 

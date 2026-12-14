@@ -293,9 +293,17 @@ def load(connection: Connection) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.parse_args(argv)
+    parser.add_argument(
+        "--if-empty",
+        action="store_true",
+        help="load only when the database has no cities yet (first start under Compose)",
+    )
+    args = parser.parse_args(argv)
     engine = create_engine(get_settings().database_url)
     with engine.begin() as connection:
+        if args.if_empty and connection.execute(text("SELECT count(*) FROM cities")).scalar():
+            log.info("database already loaded; nothing to do")
+            return
         load(connection)
 
 

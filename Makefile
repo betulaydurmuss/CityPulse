@@ -1,4 +1,4 @@
-.PHONY: setup lint format test up down data process models migrate load e2e
+.PHONY: setup lint format test up down data fetch process models migrate load e2e
 
 setup:
 	uv sync
@@ -31,7 +31,13 @@ up:
 down:
 	docker compose down
 
+# Everything the stack needs on a clean clone: fetch and process every source,
+# then train the models. `docker compose up` loads the result on first start.
 data:
+	uv run python -m pipeline
+	$(MAKE) models
+
+fetch:
 	uv run python -m pipeline
 
 process:

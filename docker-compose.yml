@@ -50,6 +50,27 @@ services:
     volumes:
       - ./models:/app/models:ro
 
+  # One-shot: on the first start it fills the empty database from the files
+  # `make data` wrote, then runs the worker's jobs once so the live forecast,
+  # the scan and the reports exist without waiting for the morning schedule.
+  # Later starts skip the load and only catch the jobs up.
+  loader:
+    <<: *python
+    command:
+      - sh
+      - -c
+      - >-
+        python -m api.load --if-empty &&
+        for job in refresh scan report; do python -m worker.main --once $$job || true; done
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: "no"
+    volumes:
+      - ./data:/app/data:ro
+      - ./reports:/app/reports:ro
+      - ./models:/app/models:ro
+
   web:
     build:
       context: .
