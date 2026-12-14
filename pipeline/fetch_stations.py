@@ -31,6 +31,9 @@ from pipeline.provinces import try_plate_for
 
 log = logging.getLogger(__name__)
 
+# Station ids name files on disk; the portal's ids are GUIDs or numbers.
+STATION_ID = re.compile(r"[A-Za-z0-9-]{1,64}")
+
 BASE = "https://sim.csb.gov.tr/STN/STN_Report"
 PAGE = f"{BASE}/StationDataDownloadNew"
 PARAMETERS = ("PM10", "PM25", "SO2", "CO", "NO2", "NOX", "NO", "O3")
@@ -99,6 +102,10 @@ def select_stations(defaults: dict[str, Any]) -> pd.DataFrame:
         centre = provinces.loc[plate]
         distance = _distance_km(lat, lon, centre["centre_lat"], centre["centre_lon"])
         if distance <= RADIUS_KM:
+            # The id names a file on disk, so the portal's value must not be a path.
+            if not STATION_ID.fullmatch(str(station["id"])):
+                log.warning("skipping station with unexpected id %r", station["id"])
+                continue
             rows.append(
                 {
                     "station_id": station["id"],
