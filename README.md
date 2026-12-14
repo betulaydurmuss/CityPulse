@@ -6,9 +6,6 @@ CityPulse is a Data Mining course project. It starts with six pilot cities —
 Istanbul, Ankara, Izmir, Bursa, Antalya and Eskişehir — and places them against
 all 81 provinces wherever the data allows it.
 
-> Work in progress. The sections below describe the intended system; each one is
-> filled in as the corresponding part is built.
-
 ## The idea
 
 City guides show places. Smart city dashboards show measurements. Neither tells a
@@ -66,15 +63,95 @@ Three choices are worth stating:
 
 ## How the models work
 
-To be completed.
+Each model has a card in `reports/` with its data, settings, metrics and
+limits. All randomness uses `random_state = 42`.
+
+- **Clustering** (`ml/clustering.py`, [card](reports/model_card_clustering.md)).
+  18 indicators for all 81 provinces: density, pollutants, clean-air days,
+  facilities per person, stop density and green space. Skewed columns are
+  log-transformed, near-duplicates (r > 0.9) are dropped, and everything is
+  standardised. K-Means is run for k = 2…8 and checked against Ward clustering.
+  k = 4 is chosen: it is the elbow, and it has the best combined silhouette and
+  Davies–Bouldin rank in the 3–6 range. PCA gives the 2-D view, and Euclidean
+  distance in the standardised space gives the five most similar provinces.
+- **Unusual days** (`ml/anomaly.py`, [card](reports/model_card_anomaly.md)).
+  DBSCAN runs on each city's standardised daily station means, with
+  min_samples = 2 × dimensions and eps taken from the knee of the k-distance
+  curve. IQR, z-score, Isolation Forest and LOF flag days as well and are
+  compared with Jaccard overlap. Each flagged day is explained with same-day
+  dust, wind, boundary layer and season.
+- **Forecast** (`ml/forecasting.py`, [card](reports/model_card_forecasting.md)).
+  Daily PM2.5 and European AQI for one to seven days ahead, with one model per
+  horizon. The features are the lags and rolling means of six pollutants, the
+  target day's weather and calendar, and the city. Persistence and seasonal
+  naive are the baselines; Linear, Ridge and a tuned Random Forest
+  (TimeSeriesSplit) are the models. The test period is June 2026 onward and is
+  never used for fitting. The band comes from the forest's errors on the last
+  training fold.
+- **Liveability profile** (`api/liveability.py`, [card](reports/model_card_liveability.md)).
+  Five dimensions on 0–100: amenities, transport, environment, social life
+  and near-term trend. Each indicator is clipped to its 5th–95th percentile and
+  min-max scaled, with its direction flipped when lower is better. The overall
+  score is the weighted mean, and the compare page lets readers set the
+  weights.
+- **Report** (`api/reports/`). Rule-based text from Jinja templates in Turkish
+  and English. Every sentence takes its numbers from the database, and no
+  language model is involved. The same report is served as JSON for the page
+  and as an A4 PDF built with ReportLab.
 
 ## Results
 
-To be completed.
+**Clustering.** At k = 4, silhouette is 0.158 and Davies–Bouldin 1.551. The
+clusters are:
+
+| Cluster | Provinces | Profile |
+| --- | --- | --- |
+| 1 | 5: Ankara, İstanbul, İzmir, Kocaeli, Yalova | high stop and population density, the most NO₂ and SO₂ |
+| 2 | 30, mostly eastern, central and Black Sea | clean air (90% good days), few facilities per person |
+| 3 | 23, incl. Antalya and Eskişehir | many museums and restaurants per person |
+| 4 | 23, incl. Bursa | fewest clean-air days (58%), high SO₂ |
+
+The two PCA components explain 54% of the variance. PC1 is pollution and
+density, and PC2 is education and culture per person.
+
+**Unusual days.** DBSCAN flags 0.4% (Bursa) to 2.2% (Eskişehir) of days.
+Isolation Forest agrees most with DBSCAN (Jaccard 0.54), and the univariate IQR
+rule agrees least (0.14). Of the 111 DBSCAN days, 96 are explained by stagnant
+air, the heating season or dust transport.
+
+**Forecast, one day ahead, test period:**
+
+| Target | Persistence MAE | Ridge MAE | Random Forest MAE | RF R² |
+| --- | --- | --- | --- | --- |
+| PM2.5 (µg/m³) | 3.06 | 2.81 | **2.47** | 0.70 |
+| European AQI | 4.21 | 3.21 | **3.08** | 0.74 |
+
+The forest's PM2.5 error is 19% below persistence at one day. At seven days
+the gap widens: 3.41 against 5.10. The forest is best or tied in every pilot city.
+
+**Liveability (equal weights, 81 provinces):** Antalya 65 (2nd), İzmir 47
+(12th), Ankara 41 (23rd), İstanbul 39 (26th), Bursa 36 (32nd), Eskişehir 35
+(34th). The per-capita measures favour small, touristic provinces such as
+Nevşehir, which ranks first; the model card discusses this.
+
+**CAMS against stations.** CAMS tracks the day-to-day pattern well (PM2.5
+r = 0.5–0.8). It underestimates PM10 and NO₂ near stations, because stations
+sit by roads, so claims about unusual days rest on measurements.
 
 ## Screens
 
-To be completed.
+| | |
+| --- | --- |
+| ![Home: the 81 provinces coloured by cluster](docs/screenshots/home.png) | ![Explore: places on the Istanbul map](docs/screenshots/explore.png) |
+| Home: provinces by cluster, the six pilots marked | Explore: places by category and district |
+| ![Analysis: daily air quality, model and stations](docs/screenshots/analysis.png) | ![Unusual days calendar](docs/screenshots/anomalies.png) |
+| Analysis: CAMS against the station network | Unusual days: DBSCAN against the other methods |
+| ![Seven-day forecast with its range](docs/screenshots/forecast.png) | ![Weighted liveability ranking](docs/screenshots/compare.png) |
+| Forecast: seven days with the 10–90% range | Compare: weight the dimensions, re-rank 81 provinces |
+| ![Smart city report in Turkish](docs/screenshots/report.png) | |
+| Report: the liveability profile, also as a PDF | |
+
+Figures from the analysis notebooks are in `reports/figures/`.
 
 ## Repository layout
 
@@ -183,13 +260,48 @@ are generated deterministically, and the clock is fixed to 14 December 2026.
 tests create and drop their own database, `citypulse_test`, on the Compose
 server (override with `TEST_DATABASE_URL`) and are skipped when it is not running.
 
+### Continuous integration
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request.
+It runs ruff, mypy and pytest against a PostGIS service, plus ESLint,
+Prettier, tsc, Vitest and the Playwright suite. It also runs gitleaks over the
+whole history, pip-audit and npm audit on the runtime dependencies, and builds
+every Docker image. CodeQL scans Python, TypeScript and the workflows weekly and
+on each push. Dependabot opens pull requests for security updates only, because
+version bumps are made by hand against the pinned stack.
+
 ## Limitations
 
-To be completed.
+- **CAMS is a model.** It is complete and consistent, which suits
+  forecasting, but it is coarse and underestimates roadside
+  pollution. Unusual days are therefore found in station measurements, and the
+  gap between the two is reported.
+- **The forecast trains on reanalysis weather.** In production the target
+  day's weather comes from a forecast, so live errors will be a little larger
+  than the test errors.
+- **Station coverage differs.** İzmir has fewer usable days (1,001), and
+  Antalya's NO₂ is reported on under 60% of days, so its scan leaves NO₂ out.
+- **Traffic is thin.** Hourly data exists only for Istanbul (İBB, to January
+  2025). The other pilots have the TomTom 2025 summary only.
+- **OpenStreetMap completeness varies.** A low count of places can mean
+  incomplete mapping rather than missing facilities.
+- **The Provincial Life Index (2015) is not loaded yet.** It needs a manual
+  download from TÜİK into `data/manual/tuik/`. Until then, the score and the
+  report say it is missing.
+- **The liveability score is a description, not a verdict.** Its weights are
+  a choice, and its per-capita measures favour small provinces.
+- **None of this is health advice.** Official measurements are on
+  havaizleme.gov.tr.
 
 ## Roadmap
 
-To be completed.
+- Load the TÜİK Provincial Life Index and add its health and education
+  sub-indices to the amenities dimension.
+- Bring hourly traffic for the other pilots as municipal open data appears.
+- Add weather-forecast error to the training data so that the test errors
+  match live use.
+- Extend the detailed pages beyond the six pilots, starting with Kocaeli and
+  Konya.
 
 ## License
 
