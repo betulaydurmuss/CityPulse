@@ -26,6 +26,7 @@ USER citypulse
 
 EXPOSE 8000
 # Migrations run on start so a fresh database gets its schema. --proxy-headers
-# lets the rate limiter see the visitor behind nginx; the port is only reachable
-# inside the Compose network.
+# lets the rate limiter see the visitor behind nginx, which overwrites the
+# header with the address it saw; the port is only reachable inside the Compose
+# network.
 CMD ["sh", "-c", "alembic upgrade head && exec uvicorn api.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]

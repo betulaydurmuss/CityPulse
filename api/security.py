@@ -1,9 +1,10 @@
 """Rate limiting and response headers.
 
-The API runs behind the web container's nginx, which sets X-Forwarded-For;
-uvicorn is started with ``--proxy-headers`` so the limiter keys on the
-visitor's address, not on nginx's. The API port is not published outside the
-Docker network, so the header cannot be forged from outside.
+The API runs behind the web container's nginx, which replaces any
+X-Forwarded-For the visitor sent with the address it saw; uvicorn is started
+with ``--proxy-headers`` so the limiter keys on that address, not on nginx's.
+The API port is not published outside the Docker network, so nothing else can
+set the header.
 """
 
 from collections.abc import Awaitable, Callable
