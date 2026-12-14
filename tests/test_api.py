@@ -392,6 +392,57 @@ def test_clusters_and_compare(client: TestClient) -> None:
     assert [r["plate"] for r in rows] == [6, 34]
 
 
+def test_report_json_in_both_languages(client: TestClient) -> None:
+    tr = client.get("/api/cities/34/report", params={"lang": "tr"}).json()
+    en = client.get("/api/cities/34/report", params={"lang": "en"}).json()
+    assert [s["id"] for s in tr["sections"]] == [
+        "summary",
+        "profile",
+        "strengths",
+        "environment",
+        "forecast",
+        "sources",
+    ]
+    assert all(s["paragraphs"] for s in tr["sections"])
+    assert tr["sections"][0]["paragraphs"][0].startswith("İstanbul için genel yaşam profili skoru")
+    assert en["sections"][0]["paragraphs"][0].startswith(
+        "İstanbul has an overall liveability score"
+    )
+    assert tr["similar"] == ["Ankara"]
+    assert tr["forecast"]["live"] is False
+    assert len(tr["forecast"]["points"]) == 7
+    assert {s["indicator"] for s in tr["sources"]} >= {"museum_per_100k", "congestion_pct"}
+    # A pilot without forecasts or air data still gets a report.
+    ankara = client.get("/api/cities/6/report").json()
+    assert ankara["forecast"] is None
+    assert ankara["aqi"] is None
+
+
+def test_report_pdf_and_limits(client: TestClient) -> None:
+    from api.security import limiter
+
+    limiter.reset()
+    response = client.get("/api/cities/34/report.pdf", params={"lang": "en"})
+    assert response.status_code == 200
+    assert response.content.startswith(b"%PDF")
+    assert response.headers["content-type"] == "application/pdf"
+    assert 'filename="citypulse-istanbul-en.pdf"' in response.headers["content-disposition"]
+    assert client.get("/api/cities/1/report").status_code == 404
+    statuses = [client.get("/api/cities/34/report.pdf").status_code for _ in range(10)]
+    limiter.reset()
+    assert statuses[-1] == 429
+
+
+def test_liveability_ranks_all_provinces(client: TestClient) -> None:
+    rows = client.get("/api/liveability").json()
+    assert [r["plate"] for r in rows] == sorted(
+        (r["plate"] for r in rows),
+        key=lambda p: -next(r["overall"] for r in rows if r["plate"] == p),
+    )
+    assert {r["plate"] for r in rows} == {1, 6, 34}
+    assert next(r for r in rows if r["plate"] == 1)["trend"] is None
+
+
 def test_traffic_profile_and_summary(client: TestClient) -> None:
     assert client.get("/api/cities/34/traffic/profile").json() == []
     assert client.get("/api/traffic/summary").json()[0]["name"] == "İstanbul"

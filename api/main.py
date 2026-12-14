@@ -11,7 +11,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from sqlalchemy import text
 
 from api.db import Db
-from api.routes import cities, models, series
+from api.routes import cities, models, reports, series
 from api.security import limiter, security_headers
 from api.settings import get_settings
 
@@ -40,6 +40,7 @@ app.middleware("http")(security_headers)
 app.include_router(cities.router)
 app.include_router(series.router)
 app.include_router(models.router)
+app.include_router(reports.router)
 
 
 @app.get("/api/health", tags=["meta"])
