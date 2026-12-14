@@ -7,6 +7,7 @@ from pipeline.clean import (
     flag_outliers,
     mask_impossible,
     short_gap_mask,
+    stuck_mask,
 )
 
 
@@ -72,3 +73,18 @@ def test_outliers_are_flagged_per_city_and_kept() -> None:
     assert len(flagged) == len(frame)
     assert flagged["pm10_iqr"].sum() == 1
     assert flagged["pm10_z"].iloc[-1]
+
+
+def test_stuck_sensor_runs_longer_than_six_hours_are_marked() -> None:
+    series = pd.Series([1, 5, 5, 5, 5, 5, 5, 5, 2, 3, 3, 3, 3, 3, 3, 4], dtype=float)
+    mask = stuck_mask(series, max_repeat=6)
+    assert mask.tolist() == [False] + [True] * 7 + [False] * 8
+
+
+def test_cleaning_by_station_keeps_series_apart() -> None:
+    frame = pd.concat(
+        [_hours([1, None, 3]).assign(station="a"), _hours([7, 8, 9]).assign(station="b")]
+    )
+    cleaned, _ = clean_hourly(frame.drop(columns="plate"), ["pm10"], key="station")
+    assert cleaned.loc[cleaned["station"] == "a", "pm10"].tolist() == [1, 2, 3]
+    assert cleaned.loc[cleaned["station"] == "b", "pm10"].tolist() == [7, 8, 9]

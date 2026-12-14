@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+MAX_REPEAT_HOURS = 6
 POLLUTANTS = ("pm10", "pm2_5", "nitrogen_dioxide", "ozone", "sulphur_dioxide", "carbon_monoxide")
 MAX_GAP_HOURS = 3
 
@@ -29,14 +30,15 @@ class CleaningLog:
     duplicates_dropped: int = 0
     negative_set_missing: int = 0
     impossible_pairs_set_missing: int = 0
+    stuck_set_missing: dict[str, int] = field(default_factory=dict)
     missing_before_fill: dict[str, int] = field(default_factory=dict)
     filled: dict[str, int] = field(default_factory=dict)
     missing_after_fill: dict[str, int] = field(default_factory=dict)
 
 
-def drop_duplicates(frame: pd.DataFrame, log: CleaningLog) -> pd.DataFrame:
+def drop_duplicates(frame: pd.DataFrame, log: CleaningLog, key: str = "plate") -> pd.DataFrame:
     before = len(frame)
-    frame = frame.drop_duplicates(["plate", "time"], keep="first")
+    frame = frame.drop_duplicates([key, "time"], keep="first")
     log.duplicates_dropped = before - len(frame)
     return frame
 
@@ -55,6 +57,28 @@ def mask_impossible(frame: pd.DataFrame, columns: Sequence[str], log: CleaningLo
     return frame
 
 
+def stuck_mask(series: pd.Series, max_repeat: int = MAX_REPEAT_HOURS) -> pd.Series:
+    """True for every hour in a run of more than ``max_repeat`` identical
+    readings: a sensor that repeats itself for that long has stopped measuring."""
+    observed = series.notna()
+    changed = series.ne(series.shift()) | ~observed
+    run_id = changed.cumsum()
+    run_length = series.groupby(run_id).transform("size")
+    return observed & run_length.gt(max_repeat)
+
+
+def mask_stuck(
+    frame: pd.DataFrame, columns: Sequence[str], log: CleaningLog, key: str = "plate"
+) -> pd.DataFrame:
+    """Set stuck-sensor runs to missing, per series. Expects rows sorted by time."""
+    frame = frame.sort_values([key, "time"]).copy()
+    for column in columns:
+        stuck = frame.groupby(key, sort=False)[column].transform(stuck_mask).astype(bool)
+        log.stuck_set_missing[column] = int(stuck.sum())
+        frame.loc[stuck, column] = np.nan
+    return frame
+
+
 def short_gap_mask(series: pd.Series, max_gap: int = MAX_GAP_HOURS) -> pd.Series:
     """True where a value is missing inside a run of at most ``max_gap`` gaps
     that has an observed value on both sides."""
@@ -68,15 +92,19 @@ def short_gap_mask(series: pd.Series, max_gap: int = MAX_GAP_HOURS) -> pd.Series
 
 
 def fill_short_gaps(
-    frame: pd.DataFrame, columns: Sequence[str], log: CleaningLog, max_gap: int = MAX_GAP_HOURS
+    frame: pd.DataFrame,
+    columns: Sequence[str],
+    log: CleaningLog,
+    max_gap: int = MAX_GAP_HOURS,
+    key: str = "plate",
 ) -> pd.DataFrame:
-    """Interpolate short gaps per city on a complete hourly index."""
+    """Interpolate short gaps per series (city or station) on a complete hourly index."""
     pieces = []
-    for plate, group in frame.groupby("plate", sort=True):
+    for value, group in frame.groupby(key, sort=True):
         group = group.set_index("time").sort_index()
         full = pd.date_range(group.index.min(), group.index.max(), freq="h", tz="UTC")
         group = group.reindex(full)
-        group["plate"] = plate
+        group[key] = value
         group["is_imputed"] = False
         for column in columns:
             fill = short_gap_mask(group[column], max_gap)
@@ -115,14 +143,19 @@ def clean_hourly(
     frame: pd.DataFrame,
     columns: Sequence[str],
     nonnegative: Sequence[str] | None = None,
+    key: str = "plate",
+    stuck: bool = False,
 ) -> tuple[pd.DataFrame, CleaningLog]:
-    """Apply rules 1-3. ``nonnegative`` lists the columns that cannot fall
-    below zero; it defaults to all of ``columns`` (right for concentrations,
-    wrong for temperature)."""
+    """Apply rules 1-3 per series named by ``key``. ``nonnegative`` lists the
+    columns that cannot fall below zero; it defaults to all of ``columns``
+    (right for concentrations, wrong for temperature). ``stuck`` also blanks
+    stuck-sensor runs, which only makes sense for measured data."""
     log = CleaningLog(rows_in=len(frame))
-    frame = drop_duplicates(frame, log)
+    frame = drop_duplicates(frame, log, key)
     frame = mask_impossible(frame, columns if nonnegative is None else nonnegative, log)
+    if stuck:
+        frame = mask_stuck(frame, columns, log, key)
     log.missing_before_fill = {column: int(frame[column].isna().sum()) for column in columns}
-    frame = fill_short_gaps(frame, columns, log)
+    frame = fill_short_gaps(frame, columns, log, key=key)
     log.missing_after_fill = {column: int(frame[column].isna().sum()) for column in columns}
     return frame, log
