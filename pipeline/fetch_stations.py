@@ -128,9 +128,8 @@ def readings_frame(records: list[dict[str, Any]], station_id: str) -> pd.DataFra
     return result
 
 
-def fetch_year(portal: Portal, station_id: str, year: int, end: date) -> pd.DataFrame:
-    start = date(year, 1, 1)
-    stop = min(date(year + 1, 1, 1), end)
+def fetch_window(portal: Portal, station_id: str, start: date, stop: date) -> pd.DataFrame:
+    """Hourly readings from ``start`` up to, not including, ``stop``."""
     try:
         reply = portal.post(
             "StationDataDownloadNewData",
@@ -143,11 +142,15 @@ def fetch_year(portal: Portal, station_id: str, year: int, end: date) -> pd.Data
             },
         )
     except RuntimeError:
-        # The portal refuses years in which a station had not started or had
-        # closed; that is an empty year, not a failure.
-        log.warning("stations: no data for %s in %d", station_id, year)
+        # The portal refuses periods in which a station had not started or had
+        # closed; that is an empty period, not a failure.
+        log.warning("stations: no data for %s from %s", station_id, start)
         return readings_frame([], station_id)
     return readings_frame(reply.get("Data") or [], station_id)
+
+
+def fetch_year(portal: Portal, station_id: str, year: int, end: date) -> pd.DataFrame:
+    return fetch_window(portal, station_id, date(year, 1, 1), min(date(year + 1, 1, 1), end))
 
 
 def main(argv: list[str] | None = None) -> None:
