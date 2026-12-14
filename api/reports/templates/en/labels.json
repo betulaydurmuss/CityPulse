@@ -1,0 +1,94 @@
+{
+  "title": "Smart city report",
+  "sections": {
+    "summary": "Summary",
+    "profile": "Liveability profile",
+    "strengths": "Strengths and weaknesses",
+    "environment": "Environment and unusual days",
+    "forecast": "The next 7 days",
+    "sources": "Sources and data years"
+  },
+  "dimensions": {
+    "amenities": "Amenities",
+    "transport": "Transport",
+    "environment": "Environment",
+    "social": "Social life",
+    "trend": "Near-term trend"
+  },
+  "indicators": {
+    "hospital_per_100k": "Hospitals per 100,000 people",
+    "university_per_100k": "Universities per 100,000 people",
+    "school_per_100k": "Schools per 100,000 people",
+    "life_index_health": "Provincial Life Index, health",
+    "life_index_education": "Provincial Life Index, education",
+    "congestion_pct": "Average traffic congestion",
+    "travel_time_10km_s": "Time to drive 10 km",
+    "transit_stops_per_km2": "Public transport stops per km²",
+    "pm2_5_mean": "Annual mean PM2.5",
+    "good_aqi_day_share": "Share of good AQI days",
+    "green_m2_per_person": "Green space per person",
+    "museum_per_100k": "Museums per 100,000 people",
+    "theatre_per_100k": "Theatres per 100,000 people",
+    "restaurant_per_100k": "Restaurants per 100,000 people",
+    "cafe_per_100k": "Cafés per 100,000 people",
+    "park_per_100k": "Parks per 100,000 people",
+    "forecast_change_pct": "7-day PM2.5 forecast against the last 30 days",
+    "anomaly_days_90d": "Unusual days in the last 90 days"
+  },
+  "units": {
+    "travel_time_10km_s": "min",
+    "green_m2_per_person": "m²",
+    "pm2_5_mean": "µg/m³",
+    "anomaly_days_90d": "days"
+  },
+  "causes": {
+    "dust transport": "dust transport",
+    "stagnant air": "stagnant air",
+    "heating season": "heating season",
+    "unexplained": "no clear cause"
+  },
+  "aq": {
+    "good": "good",
+    "moderate": "fair",
+    "sensitive": "moderate",
+    "unhealthy": "poor",
+    "very-unhealthy": "very poor"
+  },
+  "scope": {
+    "national": "81 provinces",
+    "pilot": "6 pilot cities"
+  },
+  "months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
+  "table": {
+    "indicator": "Indicator",
+    "value": "Value",
+    "source": "Source",
+    "year": "Year",
+    "dimension": "Dimension",
+    "score": "Score",
+    "rank": "Rank",
+    "overall": "Overall score",
+    "cluster": "Cluster",
+    "similar": "Most similar provinces",
+    "aqi": "Latest AQI",
+    "forecast": "Forecast",
+    "range": "10–90% range",
+    "actual": "Last 30 days"
+  },
+  "footer": "CityPulse · generated {generated} · data period {period}",
+  "page": "Page",
+  "footer_note": "Not health advice; official measurements at havaizleme.gov.tr"
+}

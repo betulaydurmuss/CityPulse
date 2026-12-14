@@ -1,0 +1,94 @@
+{
+  "title": "Akıllı şehir raporu",
+  "sections": {
+    "summary": "Özet",
+    "profile": "Yaşam profili",
+    "strengths": "Güçlü ve zayıf yönler",
+    "environment": "Çevre ve olağan dışı günler",
+    "forecast": "Gelecek 7 gün",
+    "sources": "Kaynaklar ve veri yılları"
+  },
+  "dimensions": {
+    "amenities": "Yaşam olanakları",
+    "transport": "Ulaşım",
+    "environment": "Çevre",
+    "social": "Sosyal yaşam",
+    "trend": "Gelecek eğilimi"
+  },
+  "indicators": {
+    "hospital_per_100k": "100.000 kişiye hastane",
+    "university_per_100k": "100.000 kişiye üniversite",
+    "school_per_100k": "100.000 kişiye okul",
+    "life_index_health": "İllerde Yaşam Endeksi, sağlık",
+    "life_index_education": "İllerde Yaşam Endeksi, eğitim",
+    "congestion_pct": "Ortalama trafik tıkanıklığı",
+    "travel_time_10km_s": "10 km yolculuk süresi",
+    "transit_stops_per_km2": "km² başına toplu taşıma durağı",
+    "pm2_5_mean": "Yıllık ortalama PM2.5",
+    "good_aqi_day_share": "İyi AQI gün oranı",
+    "green_m2_per_person": "Kişi başı yeşil alan",
+    "museum_per_100k": "100.000 kişiye müze",
+    "theatre_per_100k": "100.000 kişiye tiyatro",
+    "restaurant_per_100k": "100.000 kişiye restoran",
+    "cafe_per_100k": "100.000 kişiye kafe",
+    "park_per_100k": "100.000 kişiye park",
+    "forecast_change_pct": "7 günlük PM2.5 tahmininin son 30 güne göre değişimi",
+    "anomaly_days_90d": "Son 90 günde olağan dışı gün"
+  },
+  "units": {
+    "travel_time_10km_s": "dk",
+    "green_m2_per_person": "m²",
+    "pm2_5_mean": "µg/m³",
+    "anomaly_days_90d": "gün"
+  },
+  "causes": {
+    "dust transport": "toz taşınımı",
+    "stagnant air": "durgun hava",
+    "heating season": "ısınma sezonu",
+    "unexplained": "nedeni belirlenemedi"
+  },
+  "aq": {
+    "good": "iyi",
+    "moderate": "makul",
+    "sensitive": "orta",
+    "unhealthy": "kötü",
+    "very-unhealthy": "çok kötü"
+  },
+  "scope": {
+    "national": "81 il",
+    "pilot": "6 pilot şehir"
+  },
+  "months": [
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık"
+  ],
+  "table": {
+    "indicator": "Gösterge",
+    "value": "Değer",
+    "source": "Kaynak",
+    "year": "Yıl",
+    "dimension": "Boyut",
+    "score": "Skor",
+    "rank": "Sıra",
+    "overall": "Genel skor",
+    "cluster": "Küme",
+    "similar": "En benzer iller",
+    "aqi": "Güncel AQI",
+    "forecast": "Tahmin",
+    "range": "%10–90 aralığı",
+    "actual": "Son 30 gün"
+  },
+  "footer": "CityPulse · üretildi {generated} · veri dönemi {period}",
+  "page": "Sayfa",
+  "footer_note": "Sağlık tavsiyesi değildir; resmî ölçümler için havaizleme.gov.tr"
+}

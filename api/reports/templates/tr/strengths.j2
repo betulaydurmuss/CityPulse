@@ -1,0 +1,12 @@
+Güçlü yönler, şehrin iller arasında en iyi sırada olduğu iki gösterge; zayıf yönler en geride olduğu iki göstergedir.
+
+{% for s in profile.strengths %}
+Güçlü: {{ s.label }}, {{ s.value }} ({{ s.scope }} ortalaması {{ s.mean }}).
+
+{% endfor %}
+{% for s in profile.weaknesses %}
+Zayıf: {{ s.label }}, {{ s.value }} ({{ s.scope }} ortalaması {{ s.mean }}).
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}

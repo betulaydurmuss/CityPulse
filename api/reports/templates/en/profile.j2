@@ -1,0 +1,14 @@
+{% set p = profile %}
+The profile has five dimensions. Each indicator is scaled to 0–100 across the provinces, and a higher score always means a better position. Strongest dimension: {{ p.best.label }} ({{ p.best.score|num(0) }}). Weakest dimension: {{ p.worst.label }} ({{ p.worst.score|num(0) }}).
+
+{% for d in p.dimensions %}
+{{ d.label }}: {{ d.score|num(0) }} out of 100, rank {{ d.rank }} of {{ d.of }} ({{ d.scope }}).
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+
+TomTom traffic, the forecast trend and unusual days exist only for the six pilot cities, so those indicators are scaled among the pilots.
+{% if not p.uses_life_index %}
+The TÜİK Provincial Life Index (2015) has not been loaded yet, so its health and education sub-indices are not part of the score.
+{% endif %}

@@ -1,0 +1,17 @@
+{% if air.pm2_5_mean is defined %}
+Annual mean PM2.5 is {{ air.pm2_5_mean.value }} (81-province average {{ air.pm2_5_mean.mean }}); the World Health Organization's annual guideline is 5 µg/m³. The share of good AQI days is {{ air.good_aqi_day_share.value }}, and green space per person is {{ air.green_m2_per_person.value }}.
+{% endif %}
+
+{% set a = anomalies %}
+{% if a.count %}
+In the last 90 days DBSCAN flagged {{ a.count }} day{{ 's' if a.count != 1 }} in the station measurements as unusual. Most common likely cause: {{ a.top_cause }} ({{ a.top_cause_days }} day{{ 's' if a.top_cause_days != 1 }}).
+
+{% for d in a.recent %}
+{{ d.date|day }}: {{ d.causes }}.
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+{% else %}
+DBSCAN flagged no unusual days in the station measurements in the last 90 days.
+{% endif %}

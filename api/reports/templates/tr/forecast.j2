@@ -1,0 +1,23 @@
+{% set f = forecast %}
+{% if f %}
+{% if not f.live %}
+Canlı tahmin henüz üretilmediği için test dönemindeki son tahmin gösteriliyor.
+
+{% endif %}
+{{ f.origin|day }} tarihine kadarki verilerle Random Forest, önümüzdeki 7 günde ortalama PM2.5 değerini {{ f.mean_ahead|num }} µg/m³ olarak tahmin ediyor.
+{% if f.mean_past is not none %}
+Son 30 günün ortalaması {{ f.mean_past|num }} µg/m³
+{%- if f.direction == "up" %}; tahmin bunun {{ f.change|abs|pct }} üzerinde.
+{%- elif f.direction == "down" %}; tahmin bunun {{ f.change|abs|pct }} altında.
+{%- else %}; tahmin buna yakın.
+{%- endif %}
+{% endif %}
+
+En yüksek değer {{ f.peak.target_date|day }} için bekleniyor: {{ f.peak.value|num }} µg/m³ (%10–90 aralığı {{ f.peak.low|num }}–{{ f.peak.high|num }}).
+
+{% if f.mae is not none %}
+Test döneminde (Haziran–Kasım 2026) modelin 1 gün sonrası için ortalama mutlak hatası bu şehirde {{ f.mae|num(2) }} µg/m³; bir önceki günü tekrarlayan taban çizgisinde {{ f.persistence_mae|num(2) }} µg/m³.
+{% endif %}
+{% else %}
+Bu şehir için henüz tahmin üretilmedi.
+{% endif %}

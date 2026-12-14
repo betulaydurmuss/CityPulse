@@ -1,0 +1,17 @@
+{% if air.pm2_5_mean is defined %}
+Yıllık ortalama PM2.5 {{ air.pm2_5_mean.value }} (81 il ortalaması {{ air.pm2_5_mean.mean }}); Dünya Sağlık Örgütü'nün yıllık kılavuz değeri 5 µg/m³'tür. İyi AQI gün oranı {{ air.good_aqi_day_share.value }}, kişi başı yeşil alan {{ air.green_m2_per_person.value }}.
+{% endif %}
+
+{% set a = anomalies %}
+{% if a.count %}
+Son 90 günde DBSCAN, istasyon ölçümlerinde {{ a.count }} günü olağan dışı olarak işaretledi. En sık olası neden: {{ a.top_cause }} ({{ a.top_cause_days }} gün).
+
+{% for d in a.recent %}
+{{ d.date|day }}: {{ d.causes }}.
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+{% else %}
+Son 90 günde DBSCAN istasyon ölçümlerinde olağan dışı gün işaretlemedi.
+{% endif %}

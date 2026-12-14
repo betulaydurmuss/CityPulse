@@ -1,0 +1,13 @@
+{% set p = profile %}
+{{ city }} has an overall liveability score of {{ p.overall|num(0) }} out of 100, ranking {{ p.overall_rank }} of {{ p.overall_of }} provinces.
+
+{% if cluster %}
+K-Means places it in the "{{ cluster }}" cluster.
+{% endif %}
+{% if similar %}
+The provinces with the most similar indicators are {{ similar[:-1]|join(", ") }}{% if similar|length > 1 %} and {% endif %}{{ similar[-1] }}.
+{% endif %}
+
+{% if aqi %}
+The latest daily European air quality index (AQI) is {{ aqi.value|num(0) }}, which is "{{ aqi.band }}" ({{ aqi.date|day }}, CAMS model).
+{% endif %}

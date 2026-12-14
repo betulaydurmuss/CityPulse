@@ -1,0 +1,23 @@
+{% set f = forecast %}
+{% if f %}
+{% if not f.live %}
+No live forecast has been issued yet, so the last forecast of the test period is shown.
+
+{% endif %}
+With data up to {{ f.origin|day }}, the Random Forest expects mean PM2.5 over the next 7 days to be {{ f.mean_ahead|num }} µg/m³.
+{% if f.mean_past is not none %}
+The mean of the last 30 days was {{ f.mean_past|num }} µg/m³
+{%- if f.direction == "up" %}, so the forecast is {{ f.change|abs|pct }} higher.
+{%- elif f.direction == "down" %}, so the forecast is {{ f.change|abs|pct }} lower.
+{%- else %}, close to the forecast.
+{%- endif %}
+{% endif %}
+
+The highest value is expected on {{ f.peak.target_date|day }}: {{ f.peak.value|num }} µg/m³ (10–90% range {{ f.peak.low|num }}–{{ f.peak.high|num }}).
+
+{% if f.mae is not none %}
+In the test period (June–November 2026) the model's mean absolute error one day ahead was {{ f.mae|num(2) }} µg/m³ in this city, against {{ f.persistence_mae|num(2) }} µg/m³ for repeating the previous day.
+{% endif %}
+{% else %}
+No forecast has been issued for this city yet.
+{% endif %}

@@ -1,0 +1,13 @@
+{% set p = profile %}
+{{ city }} için genel yaşam profili skoru {{ p.overall|num(0) }} / 100; bu skorla {{ p.overall_of }} il arasında {{ p.overall_rank }}. sırada.
+
+{% if cluster %}
+K-Means kümelemesinde "{{ cluster }}" grubunda yer alıyor.
+{% endif %}
+{% if similar %}
+Göstergeleri en çok benzeyen iller: {{ similar[:-1]|join(", ") }}{% if similar|length > 1 %} ve {% endif %}{{ similar[-1] }}.
+{% endif %}
+
+{% if aqi %}
+Son günlük Avrupa hava kalitesi indeksi (AQI) {{ aqi.value|num(0) }}, yani "{{ aqi.band }}" ({{ aqi.date|day }}, CAMS modeli).
+{% endif %}

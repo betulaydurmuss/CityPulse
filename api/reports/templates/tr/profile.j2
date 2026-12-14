@@ -1,0 +1,14 @@
+{% set p = profile %}
+Profil beş boyuttan oluşur; her gösterge iller arasında 0–100 aralığına ölçeklenir ve yüksek skor her zaman daha iyi durumu gösterir. En güçlü boyut: {{ p.best.label }} ({{ p.best.score|num(0) }}). En zayıf boyut: {{ p.worst.label }} ({{ p.worst.score|num(0) }}).
+
+{% for d in p.dimensions %}
+{{ d.label }}: {{ d.score|num(0) }} / 100, {{ d.scope }} arasında {{ d.rank }}. sıra.
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
+
+TomTom trafik göstergeleri ile tahmin ve olağan dışı gün göstergeleri yalnızca 6 pilot şehirde bulunduğundan bu şehirler arasında ölçeklendi.
+{% if not p.uses_life_index %}
+TÜİK İllerde Yaşam Endeksi (2015) verisi henüz yüklenmediği için sağlık ve eğitim alt endeksleri skora katılmadı.
+{% endif %}

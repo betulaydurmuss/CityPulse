@@ -1,0 +1,12 @@
+Strengths are the two indicators on which the city ranks best among its peers; weaknesses are the two on which it ranks worst.
+
+{% for s in profile.strengths %}
+Strength: {{ s.label }}, {{ s.value }} (average of the {{ s.scope }}: {{ s.mean }}).
+
+{% endfor %}
+{% for s in profile.weaknesses %}
+Weakness: {{ s.label }}, {{ s.value }} (average of the {{ s.scope }}: {{ s.mean }}).
+{% if not loop.last %}
+
+{% endif %}
+{% endfor %}
