@@ -19,6 +19,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-citypulse}
       POSTGRES_USER: ${POSTGRES_USER:-citypulse}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    # Bound to localhost only, so the loader and migrations can run from the host.
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
