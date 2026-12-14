@@ -1,60 +1,61 @@
-import logo from "@brand/logo/logo-light.svg";
-import type { CSSProperties } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { createBrowserRouter, Link, RouterProvider } from "react-router";
 
-import { useApiHealth } from "./useApiHealth";
+import { Layout } from "./components/Layout";
+import { Empty } from "./components/States";
+import { Analysis } from "./pages/Analysis";
+import { Anomalies } from "./pages/Anomalies";
+import { CityLayout } from "./pages/CityLayout";
+import { Compare } from "./pages/Compare";
+import { Explore } from "./pages/Explore";
+import { Forecast } from "./pages/Forecast";
+import { Home } from "./pages/Home";
+import { Report } from "./pages/Report";
 
-const PILOT_CITIES = [
-  { code: "34", name: "İstanbul" },
-  { code: "06", name: "Ankara" },
-  { code: "35", name: "İzmir" },
-  { code: "16", name: "Bursa" },
-  { code: "07", name: "Antalya" },
-  { code: "26", name: "Eskişehir" },
-] as const;
+function NotFound() {
+  const { t } = useTranslation();
+  return (
+    <section className="cp-card">
+      <h1>{t("state.notFound")}</h1>
+      <Empty />
+      <Link to="/" className="cp-button cp-button--secondary">
+        {t("state.backHome")}
+      </Link>
+    </section>
+  );
+}
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: "compare", element: <Compare /> },
+      {
+        path: "city/:slug",
+        element: <CityLayout />,
+        children: [
+          { index: true, element: <Explore /> },
+          { path: "analysis", element: <Analysis /> },
+          { path: "anomalies", element: <Anomalies /> },
+          { path: "forecast", element: <Forecast /> },
+          { path: "report", element: <Report /> },
+        ],
+      },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
+});
 
 export function App() {
-  const health = useApiHealth();
-
   return (
-    <div className="shell">
-      <header className="shell__header">
-        <img src={logo} alt="CityPulse" height={36} />
-      </header>
-
-      <main className="shell__main">
-        <section className="hero">
-          <h1>Şehrin nabzı, veriyle.</h1>
-          <p>
-            Türkiye şehirlerini keşfet, analiz et, karşılaştır. İlk sürüm altı pilot şehirle
-            başlıyor.
-          </p>
-          <ul className="hero__cities">
-            {PILOT_CITIES.map((city) => (
-              <li
-                key={city.code}
-                style={{ "--cp-swatch": `var(--cp-city-${city.code})` } as CSSProperties}
-              >
-                <span className="cp-legend__swatch" aria-hidden="true" />
-                {city.name}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="cp-card status" aria-live="polite">
-          <p className="cp-card__eyebrow">Sistem durumu</p>
-          {health.state === "loading" && (
-            <div className="cp-skeleton status__skeleton" aria-busy="true" />
-          )}
-          {health.state === "ok" && <span className="cp-aq cp-aq--good">API çalışıyor</span>}
-          {health.state === "error" && (
-            <div className="cp-state cp-state--error" role="alert">
-              <span className="cp-state__title">API'ye ulaşılamıyor</span>
-              <span className="cp-num">{health.message}</span>
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   );
 }
