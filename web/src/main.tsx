@@ -8,6 +8,7 @@ import "@fontsource/jetbrains-mono/600.css";
 import "@brand/tokens/tokens.css";
 import "@brand/design-system/components.css";
 import "./app.css";
+import "./i18n";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
