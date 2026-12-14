@@ -132,7 +132,19 @@ the gap widens: 3.41 against 5.10. The forest is best or tied in every pilot cit
 **Liveability (equal weights, 81 provinces):** Antalya 65 (2nd), İzmir 47
 (12th), Ankara 41 (23rd), İstanbul 39 (26th), Bursa 36 (32nd), Eskişehir 35
 (34th). The per-capita measures favour small, touristic provinces such as
-Nevşehir, which ranks first; the model card discusses this.
+Nevşehir, which ranks first; the model card discusses this. Across 2,000
+random weightings, Antalya stays in the top 13, while Bursa ranges from 8th
+to 65th. The median province moves over 23 places, which is why the ranking
+lets readers set the weights (`notebooks/06_liveability.ipynb`).
+
+**Traffic in Istanbul.** On workdays, the network's mean speed drops from 60
+km/h at 04:00 to 52 km/h at 18:00. Holidays carry 24% less traffic than a
+normal day, and weekends 16% less. Day-to-day traffic barely explains
+measured NO₂ (r = 0.08, also after removing the weather), whereas the weather
+alone explains R² = 0.46. Weekends still have 12% less NO₂. İBB's counts break
+in January 2024 (about 4 million vehicles a day becomes 6.7 million), so the
+notebook compares traffic only relative to a rolling median
+(`notebooks/05_traffic.ipynb`).
 
 **CAMS against stations.** CAMS tracks the day-to-day pattern well (PM2.5
 r = 0.5–0.8). It underestimates PM10 and NO₂ near stations, because stations
@@ -149,7 +161,7 @@ sit by roads, so claims about unusual days rest on measurements.
 | ![Seven-day forecast with its range](docs/screenshots/forecast.png) | ![Weighted liveability ranking](docs/screenshots/compare.png) |
 | Forecast: seven days with the 10–90% range | Compare: weight the dimensions, re-rank 81 provinces |
 | ![Smart city report in Turkish](docs/screenshots/report.png) | |
-| Report: the liveability profile, also as a PDF | |
+| Report: the liveability profile, also as a PDF ([İzmir, EN](docs/sample_report_izmir_en.pdf), [Antalya, TR](docs/sample_report_antalya_tr.pdf)) | |
 
 Figures from the analysis notebooks are in `reports/figures/`.
 
@@ -200,7 +212,9 @@ make models
 Each model writes a card to `reports/`: `model_card_clustering.md`,
 `model_card_anomaly.md` and `model_card_forecasting.md`. The notebooks
 `02_clustering`, `03_anomaly` and `04_forecasting` draw the figures in
-`reports/figures/`.
+`reports/figures/`. `05_traffic`, `06_liveability` and `07_report` read from the
+database, so run them after the load step below. `07_report` also writes the
+two sample PDFs in `docs/`.
 
 Then the database. Start it, apply the schema and load everything above
 (about 20 seconds):
