@@ -140,6 +140,43 @@ def daily_section() -> list[str]:
     return [*lines, "Missing days per city:", "", *_table(["City", *gaps.columns], rows)]
 
 
+def stations_section() -> list[str]:
+    path = INTERIM / "stations_log.json"
+    if not path.exists():
+        return ["## Station readings (D2)", "", "Not fetched yet."]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    cleaning = data["cleaning"]
+    years = sorted(data["station_years_kept"]["pm10"])
+    rows = [
+        (
+            column,
+            cleaning["stuck_set_missing"].get(column, 0),
+            cleaning["filled"].get(column, 0),
+            *(
+                f"{data['station_years_kept'][column].get(y, 0)} / "
+                f"{data['station_years_measured'][column].get(y, 0)}"
+                for y in years
+            ),
+        )
+        for column in cleaning["missing_before_fill"]
+    ]
+    return [
+        "## Station readings (D2)",
+        "",
+        f"{data['stations']} fixed stations within 30 km of the six capitals, "
+        f"{data['stations_with_data']} with readings; {cleaning['rows_in']:,} station-hours. "
+        f"{cleaning['duplicates_dropped']} duplicates dropped, "
+        f"{cleaning['negative_set_missing']} negative values and "
+        f"{cleaning['impossible_pairs_set_missing']:,} hours with PM2.5 above PM10 set to missing.",
+        "",
+        "A reading unchanged for more than six hours counts as a stuck sensor. A station "
+        "missing more than 25% of a year's hours for a pollutant is left out of that "
+        "year's city value; the last columns show stations kept / stations measuring.",
+        "",
+        *_table(["Pollutant", "Stuck hours removed", "Filled (gaps ≤ 3 h)", *years], rows),
+    ]
+
+
 def provinces_section() -> list[str]:
     fills = json.loads((INTERIM / "province_fills.json").read_text(encoding="utf-8"))
     table = pd.read_parquet(PROCESSED / "provinces.parquet")
@@ -168,8 +205,8 @@ def known_issues() -> list[str]:
         "- **OpenStreetMap coverage is uneven.** Mapped bus stops per km² range from "
         "near zero to 2.8 (İstanbul); some of that gap is mapping effort, not transit. "
         "Transit indicators are read with that in mind.",
-        "- **Air quality D1 is modelled** (CAMS, about 11 km). Measured station data (D2) "
-        "is checked against it in the anomaly sprint.",
+        "- **Air quality D1 is modelled** (CAMS, about 11 km). The comparison with the "
+        "stations is in `reports/model_vs_station.csv` and the anomaly model card.",
         "- **İBB traffic ends in January 2025**, the last month İBB has published.",
     ]
 
@@ -186,6 +223,8 @@ def build() -> str:
         "",
         *cleaning_section(),
         *daily_section(),
+        "",
+        *stations_section(),
         "",
         *provinces_section(),
         "",

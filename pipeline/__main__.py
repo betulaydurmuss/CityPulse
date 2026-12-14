@@ -22,9 +22,11 @@ from pipeline import (
     fetch_ibb_traffic,
     fetch_osm,
     fetch_population,
+    fetch_stations,
     fetch_weather,
     fetch_wikipedia,
     preprocess,
+    preprocess_stations,
     quality_report,
 )
 
@@ -37,10 +39,12 @@ FETCH: dict[str, Callable[[], None]] = {
     "weather": fetch_weather.main,
     "osm": fetch_osm.main,
     "ibb_traffic": partial(fetch_ibb_traffic.main, []),
+    "stations": partial(fetch_stations.main, []),
     "wikipedia": fetch_wikipedia.main,
 }
 PROCESS: dict[str, Callable[[], None]] = {
     "preprocess": partial(preprocess.main, []),
+    "stations_preprocess": partial(preprocess_stations.main, []),
     "features": partial(build_features.main, []),
     "provinces": partial(build_provinces.main, []),
     "quality_report": partial(quality_report.main, []),
