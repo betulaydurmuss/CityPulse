@@ -12,6 +12,17 @@ dependencies = [
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
     "apscheduler>=3.10,<4",
+    "pandas>=3.1.2",
+    "numpy>=2.5.5",
+    "requests>=2.34.2",
+    "pyarrow>=26.0.1",
+    "lxml>=6.2.1",
+    "openpyxl>=3.1.5",
+    "xlrd>=2.0.2",
+    "geopandas>=1.2.1",
+    "shapely>=2.2.0",
+    "pyproj>=3.8.0",
+    "osmium>=4.4.0",
 ]
 
 [dependency-groups]
@@ -21,6 +32,8 @@ dev = [
     "pytest>=8.3",
     "httpx2>=2.18",
     "pre-commit>=4.0",
+    "types-requests>=2.33.0.20261030",
+    "pandas-stubs>=3.1.2.261202",
 ]
 
 [build-system]
