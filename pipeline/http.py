@@ -48,9 +48,16 @@ class HostNotAllowedError(ValueError):
 
 
 def _check_host(url: str) -> None:
-    host = urlsplit(url).hostname or ""
-    if host not in ALLOWED_HOSTS:
-        raise HostNotAllowedError(f"refusing request to {host!r}: not on the allow-list")
+    parts = urlsplit(url)
+    host = parts.hostname or ""
+    if parts.scheme != "https" or host not in ALLOWED_HOSTS:
+        raise HostNotAllowedError(f"refusing request to {url!r}: not https on the allow-list")
+
+
+def _check_redirect(response: requests.Response, *args: Any, **kwargs: Any) -> None:
+    """Hold every redirect hop to the same allow-list as the first URL."""
+    if response.is_redirect:
+        _check_host(requests.compat.urljoin(response.url, response.headers["location"]))
 
 
 def _session() -> requests.Session:
@@ -63,6 +70,7 @@ def _session() -> requests.Session:
     )
     session = requests.Session()
     session.headers["User-Agent"] = USER_AGENT
+    session.hooks["response"].append(_check_redirect)
     session.mount("https://", HTTPAdapter(max_retries=retry))
     return session
 
