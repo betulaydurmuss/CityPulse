@@ -32,8 +32,34 @@ named source.
 
 ## Data sources and licences
 
-To be completed in the data collection sprint. Raw data is never committed; every
-source has a fetch script under `pipeline/` that rebuilds it.
+Raw data is never committed. Every source has a fetch script under `pipeline/`,
+and `make data` (or `uv run python -m pipeline`) runs them in order. Responses
+are cached under `data/cache/`, so a second run does not touch the sources.
+
+| # | Data | Source | Script | Coverage | Licence |
+| --- | --- | --- | --- | --- | --- |
+| D1 | Air quality, modelled | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS) | `fetch_air_quality` | PM10, PM2.5, NO₂, O₃, SO₂, CO, dust, European and US AQI; hourly 2023-01 to 2026-11 for the pilots, 2025 for all 81 capitals | CC BY 4.0, attribution to CAMS and Open-Meteo |
+| D2 | Air quality, measured | [National Air Quality Monitoring Network](https://sim.csb.gov.tr/STN/STN_Report/StationDataDownloadNew) | manual export | Station readings for the six pilot cities | Public data, source credited |
+| D3 | Weather | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | `fetch_weather` | Temperature, humidity, rain, wind, pressure, boundary layer height; hourly | CC BY 4.0 |
+| D4 | Traffic, Istanbul | [İBB hourly traffic density](https://data.ibb.gov.tr/en/dataset/hourly-traffic-density-data-set) | `fetch_ibb_traffic` | Speed and vehicle count per geohash cell and hour, 2023-01 to 2025-01 | İBB Open Data Licence |
+| D5 | Traffic, city summary | [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/) | `data/manual/tomtom_2025.csv` | Congestion, travel time per 10 km, rush-hour speed; 11 Turkish cities | Credited, academic use |
+| D6 | Places and green space | OpenStreetMap via the [Geofabrik extract](https://download.geofabrik.de/europe/turkey.html) | `fetch_osm` | 21 POI categories and park polygons for all of Turkey | ODbL, © OpenStreetMap contributors |
+| D7 | Population | [TÜİK Population Statistics Portal](https://nip.tuik.gov.tr/) (ADNKS) | `fetch_population` | 81 provinces, every published year up to 2025 | Public data, source credited |
+| D8 | Provincial Life Index | [TÜİK](https://veriportali.tuik.gov.tr/) | manual download | 81 provinces, 41 indicators in 11 dimensions, 2015 | Public data, source credited |
+| D9 | City introductions | Wikipedia REST API | `fetch_wikipedia` | Lead paragraph in Turkish and English | CC BY-SA 4.0 |
+| — | Boundaries | [geoBoundaries](https://www.geoboundaries.org/) gbOpen ADM1 and ADM2, capitals from Wikidata | `fetch_boundaries` | 81 provinces, 973 districts | ODbL; Wikidata CC0 |
+
+Three choices are worth stating:
+
+- **OpenStreetMap is read from a local extract, not Overpass.** The public
+  Overpass servers refuse country-sized queries. The Geofabrik extract holds the
+  same data, has no rate limit and pins the result to the extract's date.
+- **Modelled and measured air quality stay separate.** CAMS gives a complete,
+  long series, which suits training a forecast, but it is a model. Claims about
+  unusual measurements rest on the station network, and the gap between the two
+  is reported as its own analysis.
+- **Old data is labelled.** The Life Index is from 2015; every screen and report
+  shows the year of each indicator next to its value.
 
 ## How the models work
 
