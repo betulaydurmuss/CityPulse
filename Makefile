@@ -36,3 +36,4 @@ process:
 models:
 	uv run python -m ml.clustering
 	uv run python -m ml.anomaly
+	uv run python -m ml.forecasting

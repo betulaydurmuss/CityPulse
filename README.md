@@ -113,6 +113,18 @@ city and day), `features_daily.parquet` (lags, rolling means, calendar flags),
 `provinces.parquet` (81 provinces) and `reports/data_quality.md`. The
 exploratory notebook is `notebooks/01_eda.ipynb`.
 
+Then the models. Clustering and anomaly detection take seconds; the forecast
+takes about ten minutes, most of it the Random Forest search.
+
+```sh
+make models
+```
+
+Each model writes a card to `reports/`: `model_card_clustering.md`,
+`model_card_anomaly.md` and `model_card_forecasting.md`. The notebooks
+`02_clustering`, `03_anomaly` and `04_forecasting` draw the figures in
+`reports/figures/`.
+
 Then the application:
 
 ```sh

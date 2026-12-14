@@ -50,7 +50,7 @@ def model_vs_station(modelled: pd.DataFrame, measured: pd.DataFrame) -> pd.DataF
 def _table(frame: pd.DataFrame, fmt: str = "{:.2f}") -> list[str]:
     header = list(map(str, frame.columns))
     lines = ["| " + " | ".join(header) + " |", "|" + " --- |" * len(header)]
-    for _, row in frame.iterrows():
+    for row in frame.itertuples(index=False):
         cells = [fmt.format(v) if isinstance(v, float) else str(v) for v in row]
         lines.append("| " + " | ".join(cells) + " |")
     return lines
