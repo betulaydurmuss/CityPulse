@@ -115,18 +115,32 @@ def get_json(url: str, *, params: dict[str, Any] | None = None, **kwargs: Any) -
     return json.loads(get(url, params=params, **kwargs))
 
 
-def download(url: str, target: Path, *, chunk_size: int = 1 << 20) -> Path:
-    """Stream a large file to ``target``; skipped when the file already exists."""
+def download(url: str, target: Path, *, chunk_size: int = 1 << 20, attempts: int = 6) -> Path:
+    """Stream a large file to ``target``; skipped when the file already exists.
+
+    A dropped connection resumes from the bytes already on disk when the
+    server honours range requests, and starts over when it does not.
+    """
     _check_host(url)
     if target.exists():
         log.info("already downloaded: %s", target.name)
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_suffix(target.suffix + ".part")
-    with _SESSION.get(url, stream=True, timeout=600) as response:
-        response.raise_for_status()
-        with partial.open("wb") as handle:
-            for chunk in response.iter_content(chunk_size):
-                handle.write(chunk)
-    partial.replace(target)
-    return target
+
+    for attempt in range(1, attempts + 1):
+        offset = partial.stat().st_size if partial.exists() else 0
+        headers = {"Range": f"bytes={offset}-"} if offset else {}
+        try:
+            with _SESSION.get(url, stream=True, timeout=600, headers=headers) as response:
+                response.raise_for_status()
+                resumed = response.status_code == 206
+                with partial.open("ab" if resumed else "wb") as handle:
+                    for chunk in response.iter_content(chunk_size):
+                        handle.write(chunk)
+            partial.replace(target)
+            return target
+        except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError) as error:
+            log.warning("download of %s broke (attempt %d): %s", target.name, attempt, error)
+            time.sleep(5 * attempt)
+    raise RuntimeError(f"could not download {url} after {attempts} attempts")
