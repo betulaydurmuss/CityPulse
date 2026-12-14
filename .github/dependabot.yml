@@ -1,6 +1,7 @@
 # Security updates only: version bumps are done by hand, because the stack is
 # pinned on purpose (Python 3.12, the Node and nginx images) and each bump is
-# checked against the whole pipeline before it lands.
+# checked against the whole pipeline before it lands. GitHub Actions are pinned
+# to commit SHAs and updated by hand for the same reason.
 version: 2
 updates:
   - package-ecosystem: uv
@@ -10,11 +11,6 @@ updates:
     open-pull-requests-limit: 0
   - package-ecosystem: npm
     directory: /web
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 0
-  - package-ecosystem: github-actions
-    directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
