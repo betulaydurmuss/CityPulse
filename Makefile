@@ -1,4 +1,4 @@
-.PHONY: setup lint format test up down data process
+.PHONY: setup lint format test up down data process models
 
 setup:
 	uv sync
@@ -32,3 +32,6 @@ data:
 
 process:
 	uv run python -m pipeline --only process
+
+models:
+	uv run python -m ml.clustering

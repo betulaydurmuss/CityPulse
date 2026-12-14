@@ -19,6 +19,9 @@ CITY_COLORS = {
 CITY_NAMES = {34: "İstanbul", 6: "Ankara", 35: "İzmir", 16: "Bursa", 7: "Antalya", 26: "Eskişehir"}
 PILOTS = list(CITY_NAMES)
 OTHER = "#8A94A0"
+# Province clusters are a different entity from cities, so they get their own
+# categorical palette (validated for colour-vision deficiency and contrast).
+CLUSTER_COLORS = ["#2B7BB9", "#D9480F", "#7B4FC9", "#3E8E3E"]
 INK = "#1B2430"
 MUTED = "#5B6673"
 GRID = "#DDE2E6"
