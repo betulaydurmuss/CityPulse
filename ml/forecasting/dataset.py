@@ -54,13 +54,15 @@ class Rows:
 
     def split(self) -> tuple["Rows", "Rows"]:
         test = self.meta["target_date"] >= TEST_START
-        return self._take(~test), self._take(test)
+        return self.take(~test), self.take(test)
 
-    def _take(self, mask: pd.Series) -> "Rows":
+    def take(self, mask: pd.Series) -> "Rows":
         return Rows(self.x[mask], self.y[mask], self.meta[mask])
 
 
-def make_rows(features: pd.DataFrame, target: str, horizon: int) -> Rows:
+def design(features: pd.DataFrame, target: str, horizon: int) -> Rows:
+    """Every (city, origin day) row, including those whose target is unknown:
+    the live forecast predicts exactly those."""
     frame = features.sort_values(["plate", "date"]).reset_index(drop=True)
     grouped = frame.groupby("plate", sort=False)
 
@@ -85,8 +87,14 @@ def make_rows(features: pd.DataFrame, target: str, horizon: int) -> Rows:
             "seasonal_naive": seasonal,
         }
     )
-    keep = y.notna() & meta["persistence"].notna() & meta["seasonal_naive"].notna()
-    return Rows(x[keep], y[keep], meta[keep])
+    return Rows(x, y, meta)
+
+
+def make_rows(features: pd.DataFrame, target: str, horizon: int) -> Rows:
+    """Rows for training and testing: target and both baselines known."""
+    rows = design(features, target, horizon)
+    keep = rows.y.notna() & rows.meta["persistence"].notna() & rows.meta["seasonal_naive"].notna()
+    return rows.take(keep)
 
 
 class TrainOnlyImputer:
