@@ -27,12 +27,3 @@ unchanged:
 
 - `tuik/illerde_yasam_endeksi_gostergeler_2015.xls` — the 41 indicator values
 - `tuik/illerde_yasam_endeksi_siralama_2015.xls` — dimension indices and ranks
-
-## stations/ — Measured air quality (D2)
-
-Exported from the Ministry's station download page
-(<https://sim.csb.gov.tr/STN/STN_Report/StationDataDownloadNew>): every
-station in the six pilot cities, parameters PM10, PM2.5, NO2, O3, SO2 and CO,
-hourly, 2023-01-01 to 2026-11-30. One file per city, named by plate code, for
-example `stations/26_eskisehir.xlsx`. These exports are large and stay out of
-git, like everything under `data/raw/`.

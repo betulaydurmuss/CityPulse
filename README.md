@@ -39,7 +39,7 @@ are cached under `data/cache/`, so a second run does not touch the sources.
 | # | Data | Source | Script | Coverage | Licence |
 | --- | --- | --- | --- | --- | --- |
 | D1 | Air quality, modelled | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS) | `fetch_air_quality` | PM10, PM2.5, NO₂, O₃, SO₂, CO, dust, European and US AQI; hourly 2023-01 to 2026-11 for the pilots, 2025 for all 81 capitals | CC BY 4.0, attribution to CAMS and Open-Meteo |
-| D2 | Air quality, measured | [National Air Quality Monitoring Network](https://sim.csb.gov.tr/STN/STN_Report/StationDataDownloadNew) | manual export | Station readings for the six pilot cities | Public data, source credited |
+| D2 | Air quality, measured | [National Air Quality Monitoring Network](https://sim.csb.gov.tr/STN/STN_Report/StationDataDownloadNew) | `fetch_stations` | Hourly readings from 85 fixed stations within 30 km of the six capitals, 2023-01 onwards | Public data, source credited |
 | D3 | Weather | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | `fetch_weather` | Temperature, humidity, rain, wind, pressure, boundary layer height; hourly | CC BY 4.0 |
 | D4 | Traffic, Istanbul | [İBB hourly traffic density](https://data.ibb.gov.tr/en/dataset/hourly-traffic-density-data-set) | `fetch_ibb_traffic` | Speed and vehicle count per geohash cell and hour, 2023-01 to 2025-01 | İBB Open Data Licence |
 | D5 | Traffic, city summary | [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/) | `data/manual/tomtom_2025.csv` | Congestion, travel time per 10 km, rush-hour speed; 11 Turkish cities | Credited, academic use |
@@ -54,6 +54,9 @@ Three choices are worth stating:
 - **OpenStreetMap is read from a local extract, not Overpass.** The public
   Overpass servers refuse country-sized queries. The Geofabrik extract holds the
   same data, has no rate limit and pins the result to the extract's date.
+- **Station data comes from the portal's own endpoints.** The Ministry's download
+  page loads its station list and readings as JSON; `fetch_stations` calls the same
+  endpoints, one station-year at a time with a pause between requests.
 - **Modelled and measured air quality stay separate.** CAMS gives a complete,
   long series, which suits training a forecast, but it is a model. Claims about
   unusual measurements rest on the station network, and the gap between the two

@@ -38,6 +38,7 @@ ALLOWED_HOSTS = frozenset(
         "tr.wikipedia.org",
         "en.wikipedia.org",
         "query.wikidata.org",
+        "sim.csb.gov.tr",
     }
 )
 
@@ -82,6 +83,7 @@ def _request(
     *,
     params: dict[str, Any] | None = None,
     data: dict[str, Any] | None = None,
+    headers: dict[str, str] | None = None,
     use_cache: bool = True,
     timeout: float = 120,
     pause: float = 0.0,
@@ -92,7 +94,7 @@ def _request(
     if use_cache and path.exists():
         return path.read_bytes()
 
-    response = _SESSION.request(method, full_url, data=data, timeout=timeout)
+    response = _SESSION.request(method, full_url, data=data, headers=headers, timeout=timeout)
     response.raise_for_status()
     body = response.content
     if use_cache:
