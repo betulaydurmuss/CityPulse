@@ -97,6 +97,21 @@ docs/       course report, slides, screenshots
 
 ## Running it locally
 
+Data first. The full fetch takes an hour or more on a home connection, mostly
+the OpenStreetMap extract and the İBB traffic files; processing takes seconds.
+
+```sh
+make data                   # fetch every source, then clean and build features
+make process                # only rebuild data/processed and the quality report
+```
+
+The processing steps write `data/processed/daily.parquet` (one row per pilot
+city and day), `features_daily.parquet` (lags, rolling means, calendar flags),
+`provinces.parquet` (81 provinces) and `reports/data_quality.md`. The
+exploratory notebook is `notebooks/01_eda.ipynb`.
+
+Then the application:
+
 ```sh
 cp .env.example .env
 docker compose up --build

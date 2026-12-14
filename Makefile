@@ -1,4 +1,4 @@
-.PHONY: setup lint format test up down data
+.PHONY: setup lint format test up down data process
 
 setup:
 	uv sync
@@ -29,3 +29,6 @@ down:
 
 data:
 	uv run python -m pipeline
+
+process:
+	uv run python -m pipeline --only process
