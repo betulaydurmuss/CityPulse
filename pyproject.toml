@@ -25,6 +25,9 @@ dependencies = [
     "osmium>=4.4.0",
     "holidays>=0.110",
     "scipy>=1.18.1",
+    "scikit-learn>=1.10.0",
+    "joblib>=1.6.0",
+    "kneed>=0.9.0",
 ]
 
 [dependency-groups]
@@ -75,5 +78,5 @@ testpaths = ["tests"]
 addopts = "-q"
 
 [[tool.mypy.overrides]]
-module = ["apscheduler.*", "geopandas.*", "osmium.*", "shapely.*", "pyproj.*", "pyarrow.*", "holidays.*"]
+module = ["apscheduler.*", "geopandas.*", "osmium.*", "shapely.*", "pyproj.*", "pyarrow.*", "holidays.*", "sklearn.*", "kneed.*", "joblib.*"]
 ignore_missing_imports = true
