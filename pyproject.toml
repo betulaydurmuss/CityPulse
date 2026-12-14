@@ -23,6 +23,8 @@ dependencies = [
     "shapely>=2.2.0",
     "pyproj>=3.8.0",
     "osmium>=4.4.0",
+    "holidays>=0.110",
+    "scipy>=1.18.1",
 ]
 
 [dependency-groups]
@@ -34,6 +36,13 @@ dev = [
     "pre-commit>=4.0",
     "types-requests>=2.33.0.20261030",
     "pandas-stubs>=3.1.2.261202",
+]
+notebook = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "nbconvert>=7.18.0",
+    "seaborn>=0.13.2",
 ]
 
 [build-system]
@@ -66,5 +75,5 @@ testpaths = ["tests"]
 addopts = "-q"
 
 [[tool.mypy.overrides]]
-module = ["apscheduler.*", "geopandas.*", "osmium.*", "shapely.*", "pyproj.*"]
+module = ["apscheduler.*", "geopandas.*", "osmium.*", "shapely.*", "pyproj.*", "pyarrow.*", "holidays.*"]
 ignore_missing_imports = true
