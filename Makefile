@@ -28,4 +28,4 @@ down:
 	docker compose down
 
 data:
-	@echo "Fetch scripts arrive in the data collection sprint."
+	uv run python -m pipeline

@@ -53,10 +53,10 @@ def fetch_provinces(year: int) -> None:
     log.info("air quality: %d province rows for %d", len(frame), year)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--skip-provinces", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fetch_pilot()
     if not args.skip_provinces:
