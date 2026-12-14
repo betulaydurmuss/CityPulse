@@ -46,6 +46,9 @@ services:
   worker:
     <<: *python
     command: ["python", "-m", "worker.main"]
+    # Trained models are built on the host by `make models` and read here.
+    volumes:
+      - ./models:/app/models:ro
 
   web:
     build:

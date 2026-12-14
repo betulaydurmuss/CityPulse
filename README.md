@@ -133,6 +133,16 @@ docker compose up -d db
 make load                   # alembic upgrade head, then python -m api.load
 ```
 
+The worker container refreshes the pilots every morning: at 06:30 it stores
+the previous day's CAMS air quality and weather and issues a seven-day forecast;
+at 07:00 it scores the past week's station readings against the anomaly model.
+It reads the trained models from `models/`. Either job can be run by hand:
+
+```sh
+uv run python -m worker.main --once refresh
+uv run python -m worker.main --once scan
+```
+
 Then the application:
 
 ```sh
