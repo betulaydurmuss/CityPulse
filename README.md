@@ -1,322 +1,365 @@
 # CityPulse
 
-City discovery, analysis and decision support for Turkish cities.
+Türkiye şehirleri için keşif, analiz ve karar destek platformu.
 
-CityPulse is a Data Mining course project. It starts with six pilot cities —
-Istanbul, Ankara, Izmir, Bursa, Antalya and Eskişehir — and places them against
-all 81 provinces wherever the data allows it.
+CityPulse bir Veri Madenciliği dersi projesidir. Altı pilot şehirle başlar:
+İstanbul, Ankara, İzmir, Bursa, Antalya ve Eskişehir. Verinin izin verdiği her
+yerde bu şehirleri 81 ilin tamamıyla karşılaştırır.
 
-## The idea
+## Fikir
 
-City guides show places. Smart city dashboards show measurements. Neither tells a
-person deciding where to live, study or travel what a city is actually like to
-live in, how it differs from the cities around it, or where its environment is
-heading. CityPulse puts the two halves together: what a city contains, how its air
-and traffic behave, which other provinces it resembles, and what the next few days
-are likely to bring — every statement backed by a number and every number by a
-named source.
+Şehir rehberleri mekânları gösterir. Akıllı şehir panoları ölçümleri gösterir.
+İkisi de nerede yaşayacağına, okuyacağına ya da gezeceğine karar veren birine
+bir şehirde yaşamanın gerçekte nasıl olduğunu, şehrin çevresindeki illerden
+nasıl ayrıldığını ya da çevresinin nereye gittiğini söylemez. CityPulse bu iki
+yarıyı birleştirir:
 
-## What it answers
+- bir şehirde neler olduğu,
+- havasının ve trafiğinin nasıl davrandığı,
+- hangi illere benzediği,
+- önümüzdeki günlerin ne getireceği.
 
-| Question | Module | Data mining method |
+Her cümle bir sayıya, her sayı da adı verilen bir kaynağa dayanır.
+
+## Neyi yanıtlar
+
+| Soru | Modül | Veri madenciliği yöntemi |
 | --- | --- | --- |
-| What is in this city? | Explore | Data collection and integration, spatial data |
-| How does it live and breathe? | Analyse | Exploratory analysis, descriptive statistics |
-| Which provinces is it like? | Compare | K-Means, hierarchical clustering, PCA |
-| When did something unusual happen? | Detect | DBSCAN against IQR, z-score, Isolation Forest, LOF |
-| What will the air be like this week? | Forecast | Linear Regression, Random Forest |
-| So what is it like overall? | Report | Liveability score, rule-based interpretation |
+| Bu şehirde ne var? | Keşfet | Veri toplama ve bütünleştirme, mekânsal veri |
+| Şehir nasıl yaşıyor, nasıl nefes alıyor? | Analiz | Keşifsel analiz, betimsel istatistik |
+| Hangi illere benziyor? | Karşılaştır | K-Means, hiyerarşik kümeleme, PCA |
+| Olağan dışı bir şey ne zaman oldu? | Olağan dışı günler | DBSCAN; IQR, z-skoru, Isolation Forest ve LOF ile karşılaştırma |
+| Bu hafta hava nasıl olacak? | Tahmin | Doğrusal regresyon, Random Forest |
+| Sonuçta şehir nasıl? | Rapor | Yaşam profili skoru, kurala dayalı yorum |
 
-## Data sources and licences
+## Veri kaynakları ve lisanslar
 
-Raw data is never committed. Every source has a fetch script under `pipeline/`,
-and `make data` (or `uv run python -m pipeline`) runs them in order. Responses
-are cached under `data/cache/`, so a second run does not touch the sources.
+Ham veri hiçbir zaman repoya girmez. Her kaynağın `pipeline/` altında bir indirme
+betiği vardır; `make data` (ya da `uv run python -m pipeline`) bunları sırayla
+çalıştırır. Yanıtlar `data/cache/` altında önbelleğe alınır, bu yüzden ikinci
+çalıştırma kaynaklara gitmez.
 
-| # | Data | Source | Script | Coverage | Licence |
+| # | Veri | Kaynak | Betik | Kapsam | Lisans |
 | --- | --- | --- | --- | --- | --- |
-| D1 | Air quality, modelled | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS) | `fetch_air_quality` | PM10, PM2.5, NO₂, O₃, SO₂, CO, dust, European and US AQI; hourly 2023-01 to 2026-11 for the pilots, 2025 for all 81 capitals | CC BY 4.0, attribution to CAMS and Open-Meteo |
-| D2 | Air quality, measured | [National Air Quality Monitoring Network](https://sim.csb.gov.tr/STN/STN_Report/StationDataDownloadNew) | `fetch_stations` | Hourly readings from 85 fixed stations within 30 km of the six capitals, 2023-01 onwards | Public data, source credited |
-| D3 | Weather | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | `fetch_weather` | Temperature, humidity, rain, wind, pressure, boundary layer height; hourly | CC BY 4.0 |
-| D4 | Traffic, Istanbul | [İBB hourly traffic density](https://data.ibb.gov.tr/en/dataset/hourly-traffic-density-data-set) | `fetch_ibb_traffic` | Speed and vehicle count per geohash cell and hour, 2023-01 to 2025-01 | İBB Open Data Licence |
-| D5 | Traffic, city summary | [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/) | `data/manual/tomtom_2025.csv` | Congestion, travel time per 10 km, rush-hour speed; 11 Turkish cities | Credited, academic use |
-| D6 | Places and green space | OpenStreetMap via the [Geofabrik extract](https://download.geofabrik.de/europe/turkey.html) | `fetch_osm` | 21 POI categories and park polygons for all of Turkey | ODbL, © OpenStreetMap contributors |
-| D7 | Population | [TÜİK Population Statistics Portal](https://nip.tuik.gov.tr/) (ADNKS) | `fetch_population` | 81 provinces, every published year up to 2025 | Public data, source credited |
-| D8 | Provincial Life Index | [TÜİK](https://veriportali.tuik.gov.tr/) | manual download | 81 provinces, 41 indicators in 11 dimensions, 2015 | Public data, source credited |
-| D9 | City introductions | Wikipedia REST API | `fetch_wikipedia` | Lead paragraph in Turkish and English | CC BY-SA 4.0 |
-| — | Boundaries | [geoBoundaries](https://www.geoboundaries.org/) gbOpen ADM1 and ADM2, capitals from Wikidata | `fetch_boundaries` | 81 provinces, 973 districts | ODbL; Wikidata CC0 |
+| D1 | Hava kalitesi, model | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS) | `fetch_air_quality` | PM10, PM2.5, NO₂, O₃, SO₂, CO, toz, Avrupa ve ABD AQI. Pilotlar için 2023-01 – 2026-11 saatlik, 81 il merkezi için 2025 | CC BY 4.0, CAMS ve Open-Meteo anılarak |
+| D2 | Hava kalitesi, ölçüm | [Ulusal Hava Kalitesi İzleme Ağı](https://sim.csb.gov.tr/STN/STN_Report/StationDataDownloadNew) | `fetch_stations` | Altı il merkezine 30 km içindeki 85 sabit istasyonun saatlik ölçümleri, 2023-01'den itibaren | Kamu verisi, kaynak belirtilerek |
+| D3 | Meteoroloji | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | `fetch_weather` | Sıcaklık, nem, yağış, rüzgâr, basınç, sınır tabaka yüksekliği; saatlik | CC BY 4.0 |
+| D4 | Trafik, İstanbul | [İBB saatlik trafik yoğunluğu](https://data.ibb.gov.tr/en/dataset/hourly-traffic-density-data-set) | `fetch_ibb_traffic` | Geohash hücresi ve saat başına hız ve araç sayısı, 2023-01 – 2025-01 | İBB Açık Veri Lisansı |
+| D5 | Trafik, şehir özeti | [TomTom Traffic Index 2025](https://www.tomtom.com/traffic-index/) | `data/manual/tomtom_2025.csv` | Sıkışıklık, 10 km yolculuk süresi, zirve saat hızı; 11 Türk şehri | Kaynak belirtilerek, akademik kullanım |
+| D6 | Mekânlar ve yeşil alan | OpenStreetMap, [Geofabrik özütü](https://download.geofabrik.de/europe/turkey.html) üzerinden | `fetch_osm` | Türkiye'nin tamamı için 21 POI kategorisi ve park poligonları | ODbL, © OpenStreetMap katkıcıları |
+| D7 | Nüfus | [TÜİK Nüfus İstatistikleri Portalı](https://nip.tuik.gov.tr/) (ADNKS) | `fetch_population` | 81 il, 2025'e kadar yayımlanan bütün yıllar | Kamu verisi, kaynak belirtilerek |
+| D8 | İllerde Yaşam Endeksi | [TÜİK](https://veriportali.tuik.gov.tr/) | elle indirme | 81 il, 11 boyutta 41 gösterge, 2015 | Kamu verisi, kaynak belirtilerek |
+| D9 | Şehir tanıtımları | Wikipedia REST API | `fetch_wikipedia` | Türkçe ve İngilizce giriş paragrafı | CC BY-SA 4.0 |
+| — | Sınırlar | [geoBoundaries](https://www.geoboundaries.org/) gbOpen ADM1 ve ADM2, il merkezleri Wikidata'dan | `fetch_boundaries` | 81 il, 973 ilçe | ODbL; Wikidata CC0 |
 
-Three choices are worth stating:
+Dört tercihi belirtmek gerekir:
 
-- **OpenStreetMap is read from a local extract, not Overpass.** The public
-  Overpass servers refuse country-sized queries. The Geofabrik extract holds the
-  same data, has no rate limit and pins the result to the extract's date.
-- **Station data comes from the portal's own endpoints.** The Ministry's download
-  page loads its station list and readings as JSON; `fetch_stations` calls the same
-  endpoints, one station-year at a time with a pause between requests.
-- **Modelled and measured air quality stay separate.** CAMS gives a complete,
-  long series, which suits training a forecast, but it is a model. Claims about
-  unusual measurements rest on the station network, and the gap between the two
-  is reported as its own analysis.
-- **Old data is labelled.** The Life Index is from 2015; every screen and report
-  shows the year of each indicator next to its value.
+- **OpenStreetMap, Overpass yerine yerel bir özütten okunur.** Herkese açık
+  Overpass sunucuları ülke büyüklüğündeki sorguları reddeder. Geofabrik özütü
+  aynı veriyi içerir. Hız sınırı yoktur ve sonucu özütün tarihine sabitler.
+- **İstasyon verisi portalın kendi uç noktalarından gelir.** Bakanlığın indirme
+  sayfası istasyon listesini ve ölçümleri JSON olarak yükler. `fetch_stations`
+  aynı uç noktaları çağırır. Her istekte bir istasyonun bir yılını alır ve
+  istekler arasında bekler.
+- **Model ve ölçüm ayrı tutulur.** CAMS eksiksiz ve uzun bir seri verir, bu da
+  tahmin modeli eğitmeye uygundur, ama bir modeldir. Olağan dışı ölçümlerle ilgili
+  iddialar istasyon ağına dayanır. İkisi arasındaki fark ayrı bir analiz olarak
+  raporlanır.
+- **Eski veri etiketlenir.** Yaşam Endeksi 2015 yılına aittir. Her ekran ve
+  rapor, her göstergenin yılını değerinin yanında gösterir.
 
-## How the models work
+## Modeller nasıl çalışır
 
-Each model has a card in `reports/` with its data, settings, metrics and
-limits. All randomness uses `random_state = 42`.
+Her modelin `reports/` altında verisini, ayarlarını, metriklerini ve
+sınırlarını anlatan bir model kartı vardır. Rastgelelik içeren her adımda
+`random_state = 42` kullanılır.
 
-- **Clustering** (`ml/clustering.py`, [card](reports/model_card_clustering.md)).
-  18 indicators for all 81 provinces: density, pollutants, clean-air days,
-  facilities per person, stop density and green space. Skewed columns are
-  log-transformed, near-duplicates (r > 0.9) are dropped, and everything is
-  standardised. K-Means is run for k = 2…8 and checked against Ward clustering.
-  k = 4 is chosen: it is the elbow, and it has the best combined silhouette and
-  Davies–Bouldin rank in the 3–6 range. PCA gives the 2-D view, and Euclidean
-  distance in the standardised space gives the five most similar provinces.
-- **Unusual days** (`ml/anomaly.py`, [card](reports/model_card_anomaly.md)).
-  DBSCAN runs on each city's standardised daily station means, with
-  min_samples = 2 × dimensions and eps taken from the knee of the k-distance
-  curve. IQR, z-score, Isolation Forest and LOF flag days as well and are
-  compared with Jaccard overlap. Each flagged day is explained with same-day
-  dust, wind, boundary layer and season.
-- **Forecast** (`ml/forecasting.py`, [card](reports/model_card_forecasting.md)).
-  Daily PM2.5 and European AQI for one to seven days ahead, with one model per
-  horizon. The features are the lags and rolling means of six pollutants, the
-  target day's weather and calendar, and the city. Persistence and seasonal
-  naive are the baselines; Linear, Ridge and a tuned Random Forest
-  (TimeSeriesSplit) are the models. The test period is June 2026 onward and is
-  never used for fitting. The band comes from the forest's errors on the last
-  training fold.
-- **Liveability profile** (`api/liveability.py`, [card](reports/model_card_liveability.md)).
-  Five dimensions on 0–100: amenities, transport, environment, social life
-  and near-term trend. Each indicator is clipped to its 5th–95th percentile and
-  min-max scaled, with its direction flipped when lower is better. The overall
-  score is the weighted mean, and the compare page lets readers set the
-  weights.
-- **Report** (`api/reports/`). Rule-based text from Jinja templates in Turkish
-  and English. Every sentence takes its numbers from the database, and no
-  language model is involved. The same report is served as JSON for the page
-  and as an A4 PDF built with ReportLab.
+- **Kümeleme** (`ml/clustering.py`, [kart](reports/model_card_clustering.md)).
+  - **Veri:** 81 ilin tamamı için 18 gösterge: nüfus yoğunluğu, kirleticiler,
+    temiz hava günleri, kişi başı olanaklar, durak yoğunluğu ve yeşil alan.
+  - **Hazırlık:** Çarpık sütunlara logaritma uygulanır, birbirine çok yakın
+    olanlar (r > 0,9) çıkarılır ve hepsi standartlaştırılır.
+  - **Model:** K-Means k = 2…8 için çalıştırılır ve Ward kümelemesiyle
+    karşılaştırılır. Seçilen k = 4: dirsek noktasıdır ve 3–6 aralığında siluet
+    ile Davies–Bouldin sıralamasının birleşiminde en iyisidir.
+  - **Çıktılar:** PCA iki boyutlu görünümü verir. Standartlaştırılmış uzaydaki
+    Öklid uzaklığı en benzer beş ili verir.
+- **Olağan dışı günler** (`ml/anomaly.py`, [kart](reports/model_card_anomaly.md)).
+  - **Model:** DBSCAN her şehrin standartlaştırılmış günlük istasyon
+    ortalamaları üzerinde çalışır. min_samples = 2 × boyut, eps ise k-uzaklık
+    eğrisinin dirsek noktasından alınır.
+  - **Karşılaştırma:** IQR, z-skoru, Isolation Forest ve LOF da günleri
+    işaretler. Hepsi Jaccard örtüşmesiyle karşılaştırılır.
+  - **Açıklama:** İşaretlenen her gün, aynı günün toz, rüzgâr, sınır tabaka ve
+    mevsim bilgisiyle açıklanır.
+- **Tahmin** (`ml/forecasting.py`, [kart](reports/model_card_forecasting.md)).
+  - **Hedef:** Bir ile yedi gün sonrası için günlük PM2.5 ve Avrupa AQI. Her
+    ufuk için ayrı bir model kurulur.
+  - **Özellikler:** Altı kirleticinin gecikmeleri ve kayan ortalamaları, hedef
+    günün hava durumu ve takvimi, şehir.
+  - **Modeller:** Taban çizgileri persistence ve mevsimsel naif tahmindir.
+    Modeller doğrusal regresyon, Ridge ve TimeSeriesSplit ile ayarlanmış Random
+    Forest'tır.
+  - **Değerlendirme:** Test dönemi Haziran 2026 ve sonrasıdır ve eğitimde hiç
+    kullanılmaz. Belirsizlik aralığı, ormanın son eğitim katmanındaki
+    hatalarından gelir.
+- **Yaşam profili** (`api/liveability.py`, [kart](reports/model_card_liveability.md)).
+  0–100 arası beş boyut vardır: yaşam olanakları, ulaşım, çevre, sosyal yaşam
+  ve gelecek eğilimi. Her gösterge 5. ve 95. yüzdeliklerine kırpılır ve min-max
+  ile ölçeklenir. Düşük değerin iyi olduğu göstergelerde yön ters çevrilir.
+  Genel skor ağırlıklı ortalamadır. Karşılaştır sayfası, ağırlıkları
+  okuyucunun seçmesine izin verir.
+- **Rapor** (`api/reports/`). Türkçe ve İngilizce Jinja şablonlarından kurala
+  dayalı metin üretilir. Her cümle sayılarını veritabanından alır ve hiçbir dil
+  modeli kullanılmaz. Aynı rapor, sayfa için JSON olarak, indirmek için de
+  ReportLab ile hazırlanmış A4 PDF olarak sunulur.
 
-## Results
+## Sonuçlar
 
-**Clustering.** At k = 4, silhouette is 0.158 and Davies–Bouldin 1.551. The
-clusters are:
+**Kümeleme.** k = 4'te siluet 0,158, Davies–Bouldin 1,551. Kümeler:
 
-| Cluster | Provinces | Profile |
+| Küme | İller | Profil |
 | --- | --- | --- |
-| 1 | 5: Ankara, İstanbul, İzmir, Kocaeli, Yalova | high stop and population density, the most NO₂ and SO₂ |
-| 2 | 30, mostly eastern, central and Black Sea | clean air (90% good days), few facilities per person |
-| 3 | 23, incl. Antalya and Eskişehir | many museums and restaurants per person |
-| 4 | 23, incl. Bursa | fewest clean-air days (58%), high SO₂ |
+| 1 | 5: Ankara, İstanbul, İzmir, Kocaeli, Yalova | yüksek durak ve nüfus yoğunluğu, en yüksek NO₂ ve SO₂ |
+| 2 | 30, çoğu Doğu, İç Anadolu ve Karadeniz | temiz hava (günlerin %90'ı iyi), kişi başı az olanak |
+| 3 | 23, Antalya ve Eskişehir dahil | kişi başı çok müze ve restoran |
+| 4 | 23, Bursa dahil | en az temiz hava günü (%58), yüksek SO₂ |
 
-The two PCA components explain 54% of the variance. PC1 is pollution and
-density, and PC2 is education and culture per person.
+İki PCA bileşeni varyansın %54'ünü açıklar. PC1 kirlilik ve yoğunluk, PC2 ise
+kişi başı eğitim ve kültür olanaklarıdır.
 
-**Unusual days.** DBSCAN flags 0.4% (Bursa) to 2.2% (Eskişehir) of days.
-Isolation Forest agrees most with DBSCAN (Jaccard 0.54), and the univariate IQR
-rule agrees least (0.14). Of the 111 DBSCAN days, 96 are explained by stagnant
-air, the heating season or dust transport.
+**Olağan dışı günler.** DBSCAN günlerin %0,4'ünü (Bursa) ile %2,2'sini
+(Eskişehir) işaretler. DBSCAN ile en çok Isolation Forest örtüşür (Jaccard
+0,54), en az tek değişkenli IQR kuralı örtüşür (0,14). 111 DBSCAN gününün 96'sı
+durgun hava, ısınma sezonu ya da toz taşınımıyla açıklanır.
 
-**Forecast, one day ahead, test period:**
+**Tahmin, 1 gün sonrası, test dönemi:**
 
-| Target | Persistence MAE | Ridge MAE | Random Forest MAE | RF R² |
+| Hedef | Persistence MAE | Ridge MAE | Random Forest MAE | RF R² |
 | --- | --- | --- | --- | --- |
-| PM2.5 (µg/m³) | 3.06 | 2.81 | **2.47** | 0.70 |
-| European AQI | 4.21 | 3.21 | **3.08** | 0.74 |
+| PM2.5 (µg/m³) | 3,06 | 2,81 | **2,47** | 0,70 |
+| Avrupa AQI | 4,21 | 3,21 | **3,08** | 0,74 |
 
-The forest's PM2.5 error is 19% below persistence at one day. At seven days
-the gap widens: 3.41 against 5.10. The forest is best or tied in every pilot city.
+Ormanın PM2.5 hatası, 1 gün sonrasında persistence'tan %19 düşüktür. Yedi
+günde fark açılır: 3,41'e karşı 5,10. Orman her pilot şehirde en iyi ya da
+diğeriyle eşittir.
 
-**Liveability (equal weights, 81 provinces):** Antalya 65 (2nd), İzmir 47
-(12th), Ankara 41 (23rd), İstanbul 39 (26th), Bursa 36 (32nd), Eskişehir 35
-(34th). The per-capita measures favour small, touristic provinces such as
-Nevşehir, which ranks first; the model card discusses this. Across 2,000
-random weightings, Antalya stays in the top 13, while Bursa ranges from 8th
-to 65th. The median province moves over 23 places, which is why the ranking
-lets readers set the weights (`notebooks/06_liveability.ipynb`).
+**Yaşam profili (eşit ağırlık, 81 il).**
 
-**Traffic in Istanbul.** On workdays, the network's mean speed drops from 60
-km/h at 04:00 to 52 km/h at 18:00. Holidays carry 24% less traffic than a
-normal day, and weekends 16% less. Day-to-day traffic barely explains
-measured NO₂ (r = 0.08, also after removing the weather), whereas the weather
-alone explains R² = 0.46. Weekends still have 12% less NO₂. İBB's counts break
-in January 2024 (about 4 million vehicles a day becomes 6.7 million), so the
-notebook compares traffic only relative to a rolling median
-(`notebooks/05_traffic.ipynb`).
+- **Pilotların yeri:** Antalya 65 (2.), İzmir 47 (12.), Ankara 41 (23.),
+  İstanbul 39 (26.), Bursa 36 (32.), Eskişehir 35 (34.).
+- **Kişi başı ölçülerin etkisi:** Bu ölçüler küçük ve turistik illeri öne
+  çıkarır; örneğin Nevşehir birinci olur. Model kartı bunu tartışır.
+- **Ağırlıklara duyarlılık:** 2.000 rastgele ağırlıklandırmada Antalya ilk
+  13'te kalır, Bursa ise 8. ile 65. arasında değişir. Ortanca il 23 sıradan
+  fazla oynar. Sıralamada ağırlıkları okuyucunun seçmesinin nedeni budur
+  (`notebooks/06_liveability.ipynb`).
 
-**CAMS against stations.** CAMS tracks the day-to-day pattern well (PM2.5
-r = 0.5–0.8). It underestimates PM10 and NO₂ near stations, because stations
-sit by roads, so claims about unusual days rest on measurements.
+**İstanbul trafiği** (`notebooks/05_traffic.ipynb`).
 
-## Screens
+- **Gün içi hız:** İş günlerinde ağın ortalama hızı 04:00'te 60 km/s'ten
+  18:00'de 52 km/s'e düşer.
+- **Tatil ve hafta sonu:** Resmî tatillerde trafik normal bir güne göre %24,
+  hafta sonlarında %16 azdır.
+- **Trafik ve NO₂:** Günden güne trafik, ölçülen NO₂'yi neredeyse hiç
+  açıklamaz (r = 0,08; meteoroloji etkisi çıkarıldıktan sonra da aynı). Buna
+  karşılık meteoroloji tek başına R² = 0,46 açıklar. Hafta sonlarında NO₂ yine
+  de %12 düşüktür.
+- **Veri kırılması:** İBB sayımları Ocak 2024'te kırılır: günde yaklaşık 4
+  milyon araç 6,7 milyona çıkar. Bu yüzden defter trafiği yalnızca kayan
+  medyana göre karşılaştırır.
+
+**CAMS ve istasyonlar.** CAMS günden güne deseni iyi izler (PM2.5'te r = 0,5–0,8).
+İstasyonların yanındaki PM10 ve NO₂'yi ise düşük tahmin eder, çünkü
+istasyonlar yol kenarındadır. Bu yüzden olağan dışı günlerle ilgili iddialar
+ölçümlere dayanır.
+
+## Ekranlar
 
 | | |
 | --- | --- |
-| ![Home: the 81 provinces coloured by cluster](docs/screenshots/home.png) | ![Explore: places on the Istanbul map](docs/screenshots/explore.png) |
-| Home: provinces by cluster, the six pilots marked | Explore: places by category and district |
-| ![Analysis: daily air quality, model and stations](docs/screenshots/analysis.png) | ![Unusual days calendar](docs/screenshots/anomalies.png) |
-| Analysis: CAMS against the station network | Unusual days: DBSCAN against the other methods |
-| ![Seven-day forecast with its range](docs/screenshots/forecast.png) | ![Weighted liveability ranking](docs/screenshots/compare.png) |
-| Forecast: seven days with the 10–90% range | Compare: weight the dimensions, re-rank 81 provinces |
-| ![Smart city report in Turkish](docs/screenshots/report.png) | |
-| Report: the liveability profile, also as a PDF ([İzmir, EN](docs/sample_report_izmir_en.pdf), [Antalya, TR](docs/sample_report_antalya_tr.pdf)) | |
+| ![Ana sayfa: kümelere göre renklenmiş 81 il](docs/screenshots/home.png) | ![Keşfet: İstanbul haritasında mekânlar](docs/screenshots/explore.png) |
+| Ana sayfa: kümelere göre iller, altı pilot işaretli | Keşfet: kategoriye ve ilçeye göre mekânlar |
+| ![Analiz: günlük hava kalitesi, model ve istasyonlar](docs/screenshots/analysis.png) | ![Olağan dışı günler takvimi](docs/screenshots/anomalies.png) |
+| Analiz: CAMS ve istasyon ağı | Olağan dışı günler: DBSCAN ve diğer yöntemler |
+| ![Aralığıyla yedi günlük tahmin](docs/screenshots/forecast.png) | ![Ağırlıklı yaşam profili sıralaması](docs/screenshots/compare.png) |
+| Tahmin: %10–90 aralığıyla yedi gün | Karşılaştır: boyutları ağırlıklandır, 81 ili yeniden sırala |
+| ![Türkçe akıllı şehir raporu](docs/screenshots/report.png) | |
+| Rapor: yaşam profili, PDF olarak da ([İzmir, EN](docs/sample_report_izmir_en.pdf), [Antalya, TR](docs/sample_report_antalya_tr.pdf)) | |
 
-Figures from the analysis notebooks are in `reports/figures/`.
+Analiz defterlerinin grafikleri `reports/figures/` altındadır.
 
-## Repository layout
+## Repo düzeni
 
 ```
-pipeline/   fetch, clean and feature scripts, one per KDD step
-ml/         clustering, anomaly detection, forecasting, scoring
-api/        FastAPI application
-worker/     scheduled jobs
-web/        React + Vite + TypeScript client
-notebooks/  annotated notebooks, 01_eda to 07_report
-data/       raw, interim, processed (ignored) and manual (small hand-built tables)
-models/     trained models (ignored)
-reports/    data quality report, model cards, figures
-brand/      logo kit, design tokens and the living style guide
-docs/       course report, slides, screenshots
+pipeline/   indirme, temizleme ve özellik betikleri; KDD adımı başına bir tane
+ml/         kümeleme, olağan dışı gün tespiti, tahmin
+api/        FastAPI uygulaması, yaşam profili ve rapor
+worker/     zamanlanmış işler
+web/        React + Vite + TypeScript istemci
+notebooks/  açıklamalı defterler, 01_eda – 07_report
+data/       raw, interim, processed (repoya girmez) ve manual (elle hazırlanmış küçük tablolar)
+models/     eğitilmiş modeller (repoya girmez)
+reports/    veri kalitesi raporu, model kartları, grafikler
+brand/      logo kiti, tasarım token'ları ve stil rehberi
+docs/       ekran görüntüleri ve örnek PDF raporlar
 ```
 
-## Requirements
+## Gereksinimler
 
-- Python 3.12 with [uv](https://docs.astral.sh/uv/)
-- Node 22 or newer
-- Docker with Compose v2
+- Python 3.12 ve [uv](https://docs.astral.sh/uv/)
+- Node 22 ya da daha yenisi
+- Docker ve Compose v2
 
-## Running it locally
+## Yerelde çalıştırma
 
-On a clean clone, two commands bring up the whole system:
+Temiz bir klonda bütün sistem iki komutla açılır:
 
 ```sh
-make data                   # fetch, clean and build features, then train the models
+make data                   # indir, temizle, özellikleri üret, sonra modelleri eğit
 cp .env.example .env
-docker compose up --build   # database, API, worker, web; loads the data on first start
+docker compose up --build   # veritabanı, API, worker, web; ilk açılışta veriyi yükler
 ```
 
-The client is served on <http://localhost:8080> and the API documentation on
-<http://localhost:8080/api/docs>. The full fetch takes an hour or more on a
-home connection, mostly for the OpenStreetMap extract and the İBB traffic
-files. Processing takes seconds. The forecast search takes about ten minutes.
+Uygulama <http://localhost:8080>, API dokümantasyonu
+<http://localhost:8080/api/docs> adresindedir. Süreler:
 
-`make data` runs two steps, which can also be run on their own:
+- **Tam indirme:** Ev bağlantısında bir saati aşar. Zamanın çoğunu
+  OpenStreetMap özütü ve İBB trafik dosyaları alır.
+- **İşleme:** Saniyeler sürer.
+- **Tahmin modeli araması:** Yaklaşık on dakika sürer.
+
+`make data` iki adımdan oluşur; bunlar tek tek de çalıştırılabilir:
 
 ```sh
-make fetch                  # every source, then clean and build features
-make process                # only rebuild data/processed and the quality report
-make models                 # clustering, anomaly detection, forecasting
+make fetch                  # bütün kaynaklar, ardından temizleme ve özellikler
+make process                # yalnızca data/processed ve veri kalitesi raporu
+make models                 # kümeleme, olağan dışı günler, tahmin
 ```
 
-Processing writes `data/processed/daily.parquet` (one row per pilot city and
-day), `features_daily.parquet` (lags, rolling means and calendar flags),
-`provinces.parquet` (81 provinces) and `reports/data_quality.md`. Each model
-writes a card to `reports/`. The cards are `model_card_clustering.md`,
-`model_card_anomaly.md`, `model_card_forecasting.md` and
+İşleme adımı şu dosyaları yazar:
+
+- `data/processed/daily.parquet`: pilot şehir ve gün başına bir satır.
+- `features_daily.parquet`: gecikmeler, kayan ortalamalar ve takvim işaretleri.
+- `provinces.parquet`: 81 il.
+- `reports/data_quality.md`: veri kalitesi raporu.
+
+Her model `reports/` altına bir kart yazar: `model_card_clustering.md`,
+`model_card_anomaly.md`, `model_card_forecasting.md` ve
 `model_card_liveability.md`.
 
-On its first start, the `loader` service applies the schema and loads
-everything into PostGIS. This takes about 20 seconds. It then runs the
-worker's three jobs once, so the live forecast and the reports exist straight
-away. Later starts skip the load. To reload by hand after re-running the
-pipeline, use `make load`, which runs `alembic upgrade head` and then
-`python -m api.load`.
+`loader` servisi ilk açılışta şemayı kurar ve her şeyi PostGIS'e yükler (yaklaşık
+20 saniye). Ardından worker'ın üç işini bir kez çalıştırır; böylece canlı tahmin
+ve raporlar hemen oluşur. Sonraki açılışlarda yükleme atlanır. Pipeline yeniden
+çalıştırıldıktan sonra elle yeniden yüklemek için `make load` kullanılır. Bu
+komut önce `alembic upgrade head`, sonra `python -m api.load` çalıştırır.
 
-The worker container refreshes the pilots every morning:
+Worker konteyneri pilot şehirleri her sabah yeniler:
 
-- **06:30:** stores the previous day's CAMS air quality and weather, and issues
-  a seven-day forecast.
-- **07:00:** scores the past week's station readings against the anomaly model.
-- **07:30:** writes the day's report for each pilot in both languages.
+- **06:30:** önceki günün CAMS hava kalitesini ve meteorolojisini kaydeder,
+  yedi günlük tahmin üretir.
+- **07:00:** son haftanın istasyon ölçümlerini olağan dışı gün modeline göre
+  puanlar.
+- **07:30:** her pilot için günün raporunu iki dilde yazar.
 
-The worker reads the trained models from `models/`. Any job can be run by
-hand:
+Worker eğitilmiş modelleri `models/` klasöründen okur. Her iş elle de
+çalıştırılabilir:
 
 ```sh
-uv run python -m worker.main --once refresh   # or scan, report
+uv run python -m worker.main --once refresh   # ya da scan, report
 ```
 
-Notebooks: `01_eda` reads `data/processed`. `02_clustering`, `03_anomaly` and
-`04_forecasting` draw the figures in `reports/figures/`. `05_traffic`,
-`06_liveability` and `07_report` read the database, and `07_report` also writes
-the two sample PDFs in `docs/`.
+Defterler:
 
-For development without Docker:
+- `01_eda` `data/processed` klasörünü okur.
+- `02_clustering`, `03_anomaly` ve `04_forecasting` `reports/figures/` altındaki
+  grafikleri çizer.
+- `05_traffic`, `06_liveability` ve `07_report` veritabanını okur.
+- `07_report` ayrıca `docs/` altındaki iki örnek PDF'i yazar.
+
+Docker olmadan geliştirme için:
 
 ```sh
-uv sync                     # Python environment
+uv sync                     # Python ortamı
 DATABASE_URL=postgresql+psycopg://citypulse:change-me@127.0.0.1:5433/citypulse \
   uv run uvicorn api.main:app --reload
 cd web && npm install && npm run dev
 ```
 
-The dev server proxies `/api` to `http://localhost:8000`; set `API_URL` to point it
-elsewhere (for example `API_URL=http://localhost:8080` to use the Compose stack).
+Geliştirme sunucusu `/api` isteklerini `http://localhost:8000` adresine
+yönlendirir. Başka bir yere yönlendirmek için `API_URL` kullanılır; örneğin
+Compose yığını için `API_URL=http://localhost:8080`.
 
-The web client has its own checks:
+Web istemcisinin kendi testleri vardır:
 
 ```sh
 cd web
-npm run test                # Vitest unit tests
+npm run test                # Vitest birim testleri
 npx playwright install chromium
-npm run e2e                 # Playwright, every page of every pilot city in TR and EN
+npm run e2e                 # Playwright: her pilot şehrin her sayfası, TR ve EN
 ```
 
-The end-to-end tests run against the production build with a mocked API
-(`web/e2e/mockApi.ts`), so they need neither the database nor the raw data. Small
-responses are real API output in `web/e2e/fixtures/api.json`; long daily series
-are generated deterministically, and the clock is fixed to 14 December 2026.
+Uçtan uca testler, sahte bir API ile (`web/e2e/mockApi.ts`) üretim derlemesine
+karşı çalışır. Bu yüzden ne veritabanına ne ham veriye ihtiyaç duyar:
 
-`make lint` and `make test` run the same checks as the pre-commit hooks. The API
-tests create and drop their own database, `citypulse_test`, on the Compose
-server (override with `TEST_DATABASE_URL`) and are skipped when it is not running.
+- Küçük yanıtlar, `web/e2e/fixtures/api.json` içindeki gerçek API çıktısıdır.
+- Uzun günlük seriler belirlenimli olarak üretilir.
+- Saat 14 Aralık 2026'ya sabitlenmiştir.
 
-### Continuous integration
+`make lint` ve `make test`, pre-commit kancalarıyla aynı kontrolleri çalıştırır.
+API testleri Compose sunucusunda kendi veritabanlarını (`citypulse_test`) kurup
+siler. Bu ayar `TEST_DATABASE_URL` ile değiştirilebilir. Sunucu çalışmıyorsa
+API testleri atlanır.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request.
-It runs ruff, mypy and pytest against a PostGIS service, plus ESLint,
-Prettier, tsc, Vitest and the Playwright suite. It also runs gitleaks over the
-whole history, pip-audit and npm audit on the runtime dependencies, and builds
-every Docker image. CodeQL scans Python, TypeScript and the workflows weekly and
-on each push. Dependabot opens pull requests for security updates only, because
-version bumps are made by hand against the pinned stack.
+### Sürekli entegrasyon
 
-## Limitations
+GitHub Actions (`.github/workflows/ci.yml`) her push ve pull request'te
+çalışır:
 
-- **CAMS is a model.** It is complete and consistent, which suits
-  forecasting, but it is coarse and underestimates roadside
-  pollution. Unusual days are therefore found in station measurements, and the
-  gap between the two is reported.
-- **The forecast trains on reanalysis weather.** In production the target
-  day's weather comes from a forecast, so live errors will be a little larger
-  than the test errors.
-- **Station coverage differs.** İzmir has fewer usable days (1,001), and
-  Antalya's NO₂ is reported on under 60% of days, so its scan leaves NO₂ out.
-- **Traffic is thin.** Hourly data exists only for Istanbul (İBB, to January
-  2025). The other pilots have the TomTom 2025 summary only.
-- **OpenStreetMap completeness varies.** A low count of places can mean
-  incomplete mapping rather than missing facilities.
-- **The Provincial Life Index (2015) is not loaded yet.** It needs a manual
-  download from TÜİK into `data/manual/tuik/`. Until then, the score and the
-  report say it is missing.
-- **The liveability score is a description, not a verdict.** Its weights are
-  a choice, and its per-capita measures favour small provinces.
-- **None of this is health advice.** Official measurements are on
-  havaizleme.gov.tr.
+- **Python:** PostGIS servisine karşı ruff, mypy ve pytest.
+- **Web:** ESLint, Prettier, tsc, Vitest ve Playwright.
+- **Güvenlik:** bütün geçmiş üzerinde gitleaks; çalışma zamanı bağımlılıklarında
+  pip-audit ve npm audit.
+- **Docker:** her imaj derlenir.
 
-## Roadmap
+CodeQL; Python, TypeScript ve workflow dosyalarını her hafta ve her push'ta
+tarar. Dependabot yalnızca güvenlik güncellemeleri için pull request açar.
+Sürüm yükseltmeleri sabitlenmiş yığına karşı elle yapılır.
 
-- Load the TÜİK Provincial Life Index and add its health and education
-  sub-indices to the amenities dimension.
-- Bring hourly traffic for the other pilots as municipal open data appears.
-- Add weather-forecast error to the training data so that the test errors
-  match live use.
-- Extend the detailed pages beyond the six pilots, starting with Kocaeli and
-  Konya.
+## Sınırlılıklar
 
-## License
+- **CAMS bir modeldir.** Eksiksiz ve tutarlıdır, bu yüzden tahmine uygundur.
+  Ama kabadır ve yol kenarı kirliliğini düşük tahmin eder. Bu nedenle olağan dışı
+  günler istasyon ölçümlerinde aranır ve ikisi arasındaki fark raporlanır.
+- **Tahmin, yeniden analiz meteorolojisiyle eğitilir.** Canlı kullanımda hedef
+  günün hava durumu bir tahminden gelir; bu yüzden canlı hatalar test
+  hatalarından biraz büyük olur.
+- **İstasyon kapsamı şehirden şehre değişir.** İzmir'in kullanılabilir gün
+  sayısı daha azdır (1.001). Antalya'da NO₂ günlerin %60'ından azında
+  ölçüldüğü için Antalya taramasında NO₂ kullanılmaz.
+- **Trafik verisi sınırlıdır.** Saatlik veri yalnızca İstanbul için vardır
+  (İBB, Ocak 2025'e kadar). Diğer pilotlarda yalnızca TomTom 2025 özeti vardır.
+- **OpenStreetMap'in eksiksizliği değişir.** Az sayıda mekân, olanakların
+  olmadığını değil, haritalamanın eksik olduğunu gösteriyor olabilir.
+- **İllerde Yaşam Endeksi (2015) henüz yüklenmedi.** TÜİK'ten elle indirilip
+  `data/manual/tuik/` altına konması gerekir. O zamana kadar skor ve rapor bu
+  verinin eksik olduğunu belirtir.
+- **Yaşam profili bir betimlemedir, hüküm değildir.** Ağırlıkları bir tercihtir
+  ve kişi başı ölçüleri küçük illeri öne çıkarır.
+- **Hiçbiri sağlık tavsiyesi değildir.** Resmî ölçümler havaizleme.gov.tr
+  adresindedir.
 
-Code is released under the MIT License. Data keeps the licence of its source; see
-the data sources section.
+## Yol haritası
+
+- TÜİK İllerde Yaşam Endeksi'ni yüklemek ve sağlık ile eğitim alt endekslerini
+  yaşam olanakları boyutuna eklemek.
+- Belediyelerin açık verisi çıktıkça diğer pilotlar için de saatlik trafik
+  verisi eklemek.
+- Test hatalarının canlı kullanımla örtüşmesi için eğitim verisine hava tahmini
+  hatasını eklemek.
+- Ayrıntılı sayfaları altı pilotun ötesine, önce Kocaeli ve Konya'ya taşımak.
+
+## Lisans
+
+Kod MIT Lisansı ile yayımlanır. Veri, kaynağının lisansını korur; veri
+kaynakları bölümüne bakın.
