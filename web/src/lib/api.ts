@@ -290,3 +290,67 @@ export const useTrafficProfile = (plate: number, enabled: boolean) =>
   useApi<
     { day_type: string; hour: number; avg_speed_kmh: number | null; vehicles: number | null }[]
   >(["traffic-profile", plate], `/cities/${String(plate)}/traffic/profile`, {}, enabled);
+
+export interface ReportDimension {
+  key: string;
+  label: string;
+  score: number;
+  better_than: number;
+  rank: number;
+  of: number;
+  scope: string;
+}
+
+export interface ReportIndicator {
+  key: string;
+  label: string;
+  value: string;
+  mean: string;
+  score: number;
+  better_than: number;
+  scope: string;
+}
+
+export interface CityReport {
+  plate: number;
+  name: string;
+  lang: Lang;
+  title: string;
+  generated_at: string;
+  data_period: { start: string | null; end: string | null };
+  overall: number;
+  overall_rank: number;
+  overall_of: number;
+  cluster: string | null;
+  similar: string[];
+  aqi: { value: number; band: string; date: string } | null;
+  dimensions: ReportDimension[];
+  strengths: ReportIndicator[];
+  weaknesses: ReportIndicator[];
+  anomalies: { date: string; causes: string }[];
+  forecast: {
+    live: boolean;
+    origin: string;
+    points: Forecast["points"];
+    past: { date: string; pm2_5: number | null }[];
+    mae: number | null;
+  } | null;
+  sections: { id: string; title: string; paragraphs: string[] }[];
+  sources: { indicator: string; label: string; source: string; year: number }[];
+}
+
+export const DIMENSIONS = ["amenities", "transport", "environment", "social", "trend"] as const;
+export type Dimension = (typeof DIMENSIONS)[number];
+
+export type ProvinceScore = { plate: number; name: string; overall: number } & Record<
+  Dimension,
+  number | null
+>;
+
+export const useReport = (plate: number, lang: Lang) =>
+  useApi<CityReport>(["report", plate, lang], `/cities/${String(plate)}/report`, { lang });
+
+export const useLiveability = () => useApi<ProvinceScore[]>(["liveability"], "/liveability");
+
+export const reportPdfUrl = (plate: number, lang: Lang) =>
+  `/api/cities/${String(plate)}/report.pdf?lang=${lang}`;

@@ -34,6 +34,10 @@ const TABS: { path: string; headings: (s: Strings) => string[] }[] = [
     path: "/forecast",
     headings: (s) => [s.forecast.title, s.forecast.performanceTitle, s.forecast.backtestTitle],
   },
+  {
+    path: "/report",
+    headings: (s) => [s.report.profileTitle, s.report.strengthsTitle, s.report.sourcesTitle],
+  },
 ];
 
 async function open(
@@ -140,4 +144,30 @@ test("an unknown city and an unknown page say so", async ({ page }) => {
   await expect(page.getByText(tr.state.unknownCity)).toBeVisible();
   await page.goto("/nowhere");
   await expect(page.getByRole("heading", { name: tr.state.notFound })).toBeVisible();
+});
+
+test("the report links its PDF in the current language", async ({ page }) => {
+  await open(page, "en", "/city/eskisehir/report");
+  const link = page.getByRole("link", { name: en.report.download });
+  await expect(link).toHaveAttribute("href", "/api/cities/26/report.pdf?lang=en");
+  await expect(page.getByText("Eskişehir summary en")).toBeVisible();
+  await page.getByRole("button", { name: "TR", exact: true }).click();
+  await expect(page.getByText("Eskişehir summary tr")).toBeVisible();
+  await expect(page.getByRole("link", { name: tr.report.download })).toHaveAttribute(
+    "href",
+    "/api/cities/26/report.pdf?lang=tr",
+  );
+});
+
+test("the ranking follows the weights", async ({ page }) => {
+  await open(page, "en", "/compare");
+  const card = page.getByRole("region", { name: en.report.rankingTitle });
+  const first = card.locator(".ranking__list").first().locator(".ranking__name").first();
+  const before = await first.textContent();
+  for (const d of ["amenities", "transport", "social", "trend"] as const) {
+    await card.getByLabel(en.report.weight.replace("{{dimension}}", en.dimensions[d])).fill("0");
+  }
+  await expect(first).not.toHaveText(before ?? "");
+  await card.getByRole("button", { name: en.report.resetWeights }).click();
+  await expect(first).toHaveText(before ?? "");
 });

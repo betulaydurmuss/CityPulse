@@ -201,6 +201,84 @@ function pois(plate: number, categories: string[]) {
   };
 }
 
+const DIMENSION_KEYS = ["amenities", "transport", "environment", "social", "trend"] as const;
+const PILOT_PLATES = [34, 6, 35, 16, 7, 26];
+
+function liveability() {
+  return cities
+    .map((c) => {
+      const dims = Object.fromEntries(
+        DIMENSION_KEYS.map((d, i) => [
+          d,
+          (d === "trend" || d === "transport") && !PILOT_PLATES.includes(c.plate)
+            ? null
+            : (c.plate * (i + 3)) % 97,
+        ]),
+      ) as Record<(typeof DIMENSION_KEYS)[number], number | null>;
+      const present = Object.values(dims).filter((v): v is number => v !== null);
+      const overall = present.reduce((a, b) => a + b, 0) / present.length;
+      return { plate: c.plate, name: c.name, overall, ...dims };
+    })
+    .sort((a, b) => b.overall - a.overall);
+}
+
+/** A report with the API's shape; the text itself is the server's job. */
+function report(plate: number, lang: string) {
+  const { name } = city(plate);
+  const en = lang === "en";
+  const dims = DIMENSION_KEYS.map((key, i) => ({
+    key,
+    label: key,
+    score: 20 + i * 12,
+    better_than: 40,
+    rank: i + 3,
+    of: key === "trend" ? 6 : 81,
+    scope: key === "trend" ? "6" : "81",
+  }));
+  const point = (key: string, value: string) => ({
+    key,
+    label: key,
+    value,
+    mean: "1",
+    score: 50,
+    better_than: 50,
+    scope: "81",
+  });
+  const fc = forecast(plate, "pm2_5");
+  return {
+    plate,
+    name,
+    lang,
+    title: en ? "Smart city report" : "Akıllı şehir raporu",
+    generated_at: "2026-12-14T07:30:00+03:00",
+    data_period: { start: "2023-01-01", end: LAST_DAY },
+    overall: 41.3,
+    overall_rank: 23,
+    overall_of: 81,
+    cluster: "group",
+    similar: ["Kocaeli", "Yalova", "İzmir"],
+    aqi: { value: 31, band: "fair", date: LAST_DAY },
+    dimensions: dims,
+    strengths: [point("park_per_100k", "52.6"), point("museum_per_100k", "2.6")],
+    weaknesses: [point("pm2_5_mean", "22.3 µg/m³"), point("hospital_per_100k", "1.7")],
+    anomalies: [{ date: "2026-12-10", causes: "heating season" }],
+    forecast: {
+      live: true,
+      origin: LAST_DAY,
+      points: fc.points,
+      past: airQuality(plate, day(LAST_DAY, -29), LAST_DAY, "model").map((d) => ({
+        date: d.date,
+        pm2_5: d.pm2_5,
+      })),
+      mae: 2.91,
+    },
+    sections: ["summary", "profile", "strengths", "environment", "forecast", "sources"].map(
+      (id) => ({ id, title: id, paragraphs: [`${name} ${id} ${lang}`] }),
+    ),
+    sources: [{ indicator: "pm2_5_mean", label: "PM2.5", source: "CAMS", year: 2025 }],
+  };
+}
+
 /** The response for one API path, or undefined for a 404. */
 export function respond(url: URL): unknown {
   const key = url.pathname + url.search;
@@ -209,6 +287,7 @@ export function respond(url: URL): unknown {
   const start = q.get("start") ?? day(LAST_DAY, -90);
   const end = q.get("end") ?? LAST_DAY;
   if (url.pathname === "/api/map/provinces") return provinces();
+  if (url.pathname === "/api/liveability") return liveability();
   const m = /^\/api\/cities\/(\d+)\/(.+)$/.exec(url.pathname);
   if (!m) return undefined;
   const plate = Number(m[1]);
@@ -227,6 +306,8 @@ export function respond(url: URL): unknown {
       return districts(plate);
     case "pois":
       return pois(plate, q.getAll("category"));
+    case "report":
+      return report(plate, q.get("lang") ?? "tr");
     case "pois/summary":
       return [{ category: "museum", count: 12 }];
     default:

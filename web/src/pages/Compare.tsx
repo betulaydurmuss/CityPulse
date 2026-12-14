@@ -20,12 +20,14 @@ import {
 } from "recharts";
 
 import { MapView } from "../components/MapView";
+import { Ranking } from "../components/Ranking";
 import { Async, Card } from "../components/States";
 import { useFormat, useLang } from "../i18n";
 import {
   useCities,
   useCity,
   useClusters,
+  useLiveability,
   useProvinces,
   type CityDetail,
   type Clusters,
@@ -384,6 +386,7 @@ export function Compare() {
   const a = plateParam(params.get("a"), 34);
   const b = plateParam(params.get("b"), a === 6 ? 35 : 6);
   const clusters = useClusters();
+  const liveability = useLiveability();
   const provinces = useProvinces();
   const cityA = useCity(a, lang);
   const cityB = useCity(b, lang);
@@ -430,6 +433,12 @@ export function Compare() {
           </Async>
         </Card>
       </div>
+
+      <Card title={t("report.rankingTitle")} caption={t("report.rankingCaption")} id="ranking">
+        <Async query={liveability} height={320} isEmpty={(rows) => rows.length === 0}>
+          {(rows) => <Ranking rows={rows} />}
+        </Async>
+      </Card>
 
       <Card title={t("compare.pickTitle")} id="pair">
         <div className="pair-selects">
