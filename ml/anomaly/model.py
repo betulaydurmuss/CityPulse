@@ -54,6 +54,11 @@ class CityModel:
     scores: pd.DataFrame
     dropped_pollutants: list[str] = field(default_factory=list)
     days_available: int = 0
+    # What the worker needs to score new days: the scaling and DBSCAN's core
+    # points. A new day is unusual when no core point lies within eps.
+    scale_mean: np.ndarray = field(default_factory=lambda: np.empty(0))
+    scale_std: np.ndarray = field(default_factory=lambda: np.empty(0))
+    core: np.ndarray = field(default_factory=lambda: np.empty((0, 0)))
 
 
 def usable_matrix(daily: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
@@ -92,12 +97,14 @@ def z_days(scaled: pd.DataFrame) -> pd.Series:
 def fit_city(plate: int, daily: pd.DataFrame) -> CityModel:
     matrix, features = usable_matrix(daily)
     dropped = [p for p in POLLUTANTS if p not in features]
-    x = StandardScaler().fit_transform(matrix)
+    scaler = StandardScaler().fit(matrix)
+    x = scaler.transform(matrix)
     scaled = pd.DataFrame(x, index=matrix.index, columns=features)
     min_samples = 2 * len(features)
 
     eps, kth = k_distance_eps(x, min_samples)
-    labels = DBSCAN(eps=eps, min_samples=min_samples).fit_predict(x)
+    dbscan_model = DBSCAN(eps=eps, min_samples=min_samples).fit(x)
+    labels = dbscan_model.labels_
     dbscan = pd.Series(labels == -1, index=matrix.index)
     rate = float(dbscan.mean())
     contamination = min(max(rate, 0.001), 0.5)
@@ -138,7 +145,23 @@ def fit_city(plate: int, daily: pd.DataFrame) -> CityModel:
         scores,
         dropped,
         len(matrix),
+        np.asarray(scaler.mean_),
+        np.asarray(scaler.scale_),
+        np.asarray(dbscan_model.components_),
     )
+
+
+def score_days(model: CityModel, days: pd.DataFrame) -> pd.DataFrame:
+    """Score new days against a fitted city: distance to the nearest core point
+    in the training scale, and whether it exceeds eps. Days missing one of the
+    model's pollutants are skipped."""
+    matrix = days[model.features].dropna()
+    if matrix.empty:
+        return pd.DataFrame(columns=["score", "unusual"])
+    x = (matrix.to_numpy() - model.scale_mean) / model.scale_std
+    distances, _ = NearestNeighbors(n_neighbors=1).fit(model.core).kneighbors(x)
+    score = distances[:, 0]
+    return pd.DataFrame({"score": score, "unusual": score > model.eps}, index=matrix.index)
 
 
 def jaccard(flags: pd.DataFrame) -> pd.DataFrame:
@@ -151,29 +174,40 @@ def jaccard(flags: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(values, index=methods, columns=methods)
 
 
+HEATING_MONTHS = (11, 12, 1, 2, 3)
+
+
+def cause_thresholds(context: pd.DataFrame) -> dict[str, float]:
+    """A city's own percentiles over the whole period: high dust, low wind and
+    a shallow boundary layer."""
+    return {
+        "dust_high": float(context["dust"].quantile(0.9)),
+        "wind_low": float(context["wind_speed_mean"].quantile(0.25)),
+        "blh_low": float(context["blh_mean"].quantile(0.25)),
+    }
+
+
+def describe(row: pd.Series, month: int, thresholds: dict[str, float]) -> str:
+    reasons = []
+    if row["dust"] >= thresholds["dust_high"]:
+        reasons.append("dust transport")
+    if row["wind_speed_mean"] <= thresholds["wind_low"] and (
+        pd.isna(row["blh_mean"]) or row["blh_mean"] <= thresholds["blh_low"]
+    ):
+        reasons.append("stagnant air")
+    if month in HEATING_MONTHS:
+        reasons.append("heating season")
+    return ", ".join(reasons) if reasons else "unexplained"
+
+
 def explain(days: pd.DataFrame, context: pd.DataFrame) -> pd.Series:
     """Likely cause for each anomaly day from same-day weather and dust.
 
-    ``context`` is the city's daily modelled table (weather and CAMS dust);
-    thresholds are that city's own percentiles over the whole period.
+    ``context`` is the city's daily modelled table (weather and CAMS dust).
     """
-    dust_high = context["dust"].quantile(0.9)
-    wind_low = context["wind_speed_mean"].quantile(0.25)
-    blh_low = context["blh_mean"].quantile(0.25)
-    causes = []
-    for day in days.index:
-        if day not in context.index:
-            causes.append("unknown")
-            continue
-        row = context.loc[day]
-        reasons = []
-        if row["dust"] >= dust_high:
-            reasons.append("dust transport")
-        if row["wind_speed_mean"] <= wind_low and (
-            pd.isna(row["blh_mean"]) or row["blh_mean"] <= blh_low
-        ):
-            reasons.append("stagnant air")
-        if day.month in (11, 12, 1, 2, 3):
-            reasons.append("heating season")
-        causes.append(", ".join(reasons) if reasons else "unexplained")
+    thresholds = cause_thresholds(context)
+    causes = [
+        describe(context.loc[day], day.month, thresholds) if day in context.index else "unknown"
+        for day in days.index
+    ]
     return pd.Series(causes, index=days.index, name="cause")

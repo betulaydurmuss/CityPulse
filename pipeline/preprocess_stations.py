@@ -90,6 +90,8 @@ def main(argv: list[str] | None = None) -> None:
     share = coverage(raw)
     keep = share >= 1 - MAX_MISSING_SHARE
     daily = city_daily(hourly, stations, keep)
+    # The anomaly worker repeats the same station choice on new readings.
+    keep.reset_index().to_parquet(INTERIM / "stations_keep.parquet", index=False)
     daily.to_parquet(PROCESSED / "stations_daily.parquet", index=False)
 
     kept = keep.groupby("year").sum()

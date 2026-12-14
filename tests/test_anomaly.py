@@ -65,3 +65,31 @@ def test_station_readings_move_from_local_time_to_utc() -> None:
     assert frame.loc[0, "time"] == pd.Timestamp("2023-01-01T00:00:00Z")
     assert frame.loc[0, "pm10"] == np.float32(12.5)
     assert np.isnan(frame.loc[0, "ozone"])
+
+
+def test_new_days_are_scored_against_the_core_points() -> None:
+    from ml.anomaly.model import score_days
+
+    rng = np.random.default_rng(42)
+    dates = pd.date_range("2024-01-01", periods=400)
+    daily = pd.DataFrame(
+        {p: rng.normal(20, 2, len(dates)) for p in POLLUTANTS}, index=dates
+    ).reset_index(names="date")
+    model = fit_city(6, daily)
+    new = pd.DataFrame(
+        {p: [20.0, 200.0] for p in POLLUTANTS},
+        index=pd.to_datetime(["2026-12-01", "2026-12-02"]),
+    )
+    scored = score_days(model, new)
+    assert scored["unusual"].tolist() == [False, True]
+    assert scored["score"].iloc[1] > model.eps
+
+
+def test_describe_names_every_matching_cause() -> None:
+    from ml.anomaly.model import describe
+
+    thresholds = {"dust_high": 50.0, "wind_low": 5.0, "blh_low": 300.0}
+    calm = pd.Series({"dust": 60.0, "wind_speed_mean": 3.0, "blh_mean": 200.0})
+    assert describe(calm, 1, thresholds) == "dust transport, stagnant air, heating season"
+    windy = pd.Series({"dust": 0.0, "wind_speed_mean": 20.0, "blh_mean": 900.0})
+    assert describe(windy, 7, thresholds) == "unexplained"

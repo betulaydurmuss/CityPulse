@@ -11,11 +11,20 @@ import argparse
 import logging
 from datetime import date
 
+import joblib
 import numpy as np
 import pandas as pd
 
-from ml.anomaly.model import METHODS, POLLUTANTS, CityModel, explain, fit_city, jaccard
-from pipeline.config import PILOT_CITIES, PROCESSED, REPORTS
+from ml.anomaly.model import (
+    METHODS,
+    POLLUTANTS,
+    CityModel,
+    cause_thresholds,
+    explain,
+    fit_city,
+    jaccard,
+)
+from pipeline.config import INTERIM, MODELS, PILOT_CITIES, PROCESSED, RAW, REPORTS
 
 log = logging.getLogger(__name__)
 NAMES = {city.plate: city.name for city in PILOT_CITIES}
@@ -159,7 +168,11 @@ def main(argv: list[str] | None = None) -> None:
     measured = pd.read_parquet(PROCESSED / "stations_daily.parquet")
     modelled = pd.read_parquet(PROCESSED / "daily.parquet")
 
+    stations = pd.read_csv(RAW / "stations" / "stations.csv")
+    keep = pd.read_parquet(INTERIM / "stations_keep.parquet")
+    latest_keep = keep[keep["year"] == keep["year"].max()].drop(columns="year")
     models, overlaps, rows, cause_rows = [], [], [], []
+    bundle: dict[int, dict[str, object]] = {}
     for city in PILOT_CITIES:
         daily = measured[measured["plate"] == city.plate]
         if daily.empty:
@@ -177,6 +190,31 @@ def main(argv: list[str] | None = None) -> None:
         overlaps.append(overlap.assign(plate=city.plate))
 
         context = modelled[modelled["plate"] == city.plate].set_index("date")
+        # Everything the worker needs to score new days without the history.
+        bundle[city.plate] = {
+            "model": CityModel(
+                model.plate,
+                model.features,
+                model.dates[-1:],
+                model.eps,
+                model.min_samples,
+                model.k_distances[:0],
+                model.flags.iloc[:0],
+                model.scores.iloc[:0],
+                model.dropped_pollutants,
+                model.days_available,
+                model.scale_mean,
+                model.scale_std,
+                model.core,
+            ),
+            # Station and pollutant pairs that qualified in the latest year.
+            "keep": latest_keep[
+                latest_keep["station_id"].isin(
+                    stations.loc[stations["plate"] == city.plate, "station_id"]
+                )
+            ].set_index("station_id"),
+            "thresholds": cause_thresholds(context),
+        }
         dbscan_days = model.flags[model.flags["dbscan"]]
         causes = explain(dbscan_days, context)
         cause_rows.append(causes.to_frame().assign(plate=city.plate))
@@ -212,6 +250,9 @@ def main(argv: list[str] | None = None) -> None:
     bias.to_csv(
         REPORTS / "model_vs_station.csv", index=False, float_format="%.3f", lineterminator="\n"
     )
+    target = MODELS / "anomaly"
+    target.mkdir(parents=True, exist_ok=True)
+    joblib.dump(bundle, target / f"{date.today()}.joblib", compress=3)
     card = model_card(models, overlap_all, pd.concat(cause_rows), bias)
     (REPORTS / "model_card_anomaly.md").write_text(card, encoding="utf-8", newline="\n")
 
