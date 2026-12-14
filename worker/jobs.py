@@ -5,12 +5,15 @@ days for unusual air.
 quality and the Open-Meteo weather (past and next week) for the six pilots,
 stores the completed days, and forecasts the next seven days from yesterday.
 ``scan`` fetches the last week of station readings and scores each new day
-against the DBSCAN model fitted by ``python -m ml.anomaly``.
+against the DBSCAN model fitted by ``python -m ml.anomaly``. ``report`` then
+writes the day's smart city report for each pilot in both languages, so the
+reports' history is kept.
 
 Both read the newest model files from ``models/``; the Compose file mounts
 that folder into the container.
 """
 
+import json
 import logging
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -25,13 +28,14 @@ from sqlalchemy.dialects.postgresql import insert
 
 from api import tables as t
 from api.load import records
+from api.reports import builder
 from ml.anomaly.model import describe, score_days
 from ml.forecasting.dataset import HORIZONS, TARGETS, design
 from pipeline import fetch_air_quality, fetch_weather, http
 from pipeline import preprocess_stations as stations_prep
 from pipeline.build_features import build
 from pipeline.clean import POLLUTANTS, clean_hourly
-from pipeline.config import MODELS
+from pipeline.config import MODELS, PILOT_PLATES
 from pipeline.fetch_stations import Portal, fetch_window
 from pipeline.open_meteo import hourly_frame
 from pipeline.preprocess import (
@@ -278,3 +282,25 @@ def scan(connection: Connection, today: date | None = None) -> int:
         found += upsert(connection, t.anomalies, rows)
         log.info("scan: %02d, %d days scored, %d unusual", plate, len(scored), len(unusual))
     return found
+
+
+def report(connection: Connection, today: date | None = None) -> int:
+    """Store today's report of every pilot in Turkish and English."""
+    today = today or today_local()
+    rows = [
+        {"plate": plate, "lang": lang, "body": builder.build(connection, plate, lang, today)}
+        for plate in sorted(PILOT_PLATES)
+        for lang in builder.LANGS
+    ]
+    statement = insert(t.city_reports)
+    statement = statement.on_conflict_do_update(
+        index_elements=["plate", "lang"],
+        set_={"body": statement.excluded.body, "created_at": text("now()")},
+    )
+    # JSON cannot hold dates; the stored body uses ISO strings like the API.
+    connection.execute(
+        statement,
+        [{**row, "body": json.loads(json.dumps(row["body"], default=str))} for row in rows],
+    )
+    log.info("report: %d reports stored", len(rows))
+    return len(rows)

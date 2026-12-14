@@ -1,7 +1,7 @@
-"""Scheduled jobs: daily data and forecast refresh, then the anomaly scan.
+"""Scheduled jobs: daily data and forecast refresh, the anomaly scan, then the reports.
 
 ``python -m worker.main`` starts the scheduler; ``--once refresh`` or
-``--once scan`` runs one job and exits.
+``--once scan`` or ``--once report`` runs one job and exits.
 """
 
 import argparse
@@ -16,7 +16,11 @@ from worker import jobs
 
 log = logging.getLogger("citypulse.worker")
 
-JOBS: dict[str, Callable[[Connection], int]] = {"refresh": jobs.refresh, "scan": jobs.scan}
+JOBS: dict[str, Callable[[Connection], int]] = {
+    "refresh": jobs.refresh,
+    "scan": jobs.scan,
+    "report": jobs.report,
+}
 
 
 def run(name: str) -> None:
@@ -37,6 +41,7 @@ def build_scheduler() -> BlockingScheduler:
     # CAMS publishes the previous day's analysis overnight.
     scheduler.add_job(run, "cron", args=["refresh"], hour=6, minute=30, id="refresh")
     scheduler.add_job(run, "cron", args=["scan"], hour=7, minute=0, id="scan")
+    scheduler.add_job(run, "cron", args=["report"], hour=7, minute=30, id="report")
     return scheduler
 
 
