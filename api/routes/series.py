@@ -1,5 +1,5 @@
-"""Time series for the pilot cities: air quality, weather, traffic and
-unusual days."""
+"""Time series per province: air quality, weather and unusual days for all 81;
+station measurements and traffic for the pilot cities only."""
 
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Any, Literal
@@ -59,8 +59,10 @@ def air_quality(
 ) -> list[dict[str, Any]]:
     """Daily means. ``model`` is CAMS through Open-Meteo, complete and gap-free;
     ``station`` is the mean of the city's monitoring stations, with no dust or
-    AQI and with gaps where stations were down."""
-    pilot(plate)
+    AQI and with gaps where stations were down; it exists for the pilot cities
+    only."""
+    if source == "station":
+        pilot(plate)
     period = date_range(start, end)
     return fetch_all(
         db,
@@ -89,7 +91,6 @@ def air_quality_hourly(
     plate: Plate, db: Db, start: StartDate = None, end: EndDate = None
 ) -> list[dict[str, Any]]:
     """Hourly CAMS values, at most 31 days per request. Times are UTC."""
-    pilot(plate)
     period = hourly_range(start, end)
     first, last = _utc_bounds(period.start, period.end)
     return fetch_all(
@@ -125,7 +126,6 @@ def weather(
 ) -> list[dict[str, Any]]:
     """Daily ERA5 weather. Wind direction is where the wind blows from, in
     degrees; ``blh_mean`` is the boundary layer height in metres."""
-    pilot(plate)
     period = date_range(start, end)
     return fetch_all(
         db,
@@ -161,7 +161,6 @@ def anomalies(
 ) -> list[dict[str, Any]]:
     """Unusual air quality days. Without ``method`` every method is returned;
     the cause is filled for DBSCAN days. Defaults to the whole study period."""
-    pilot(plate)
     period = date_range(start or date(2023, 1, 1), end)
     return fetch_all(
         db,

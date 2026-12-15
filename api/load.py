@@ -139,7 +139,6 @@ def district_rows() -> pd.DataFrame:
 
 def poi_rows() -> pd.DataFrame:
     frame = pd.read_parquet(RAW / "osm" / "pois.parquet")
-    frame = frame[frame["plate"].isin(PILOT_PLATES)].copy()
     frame["geom"] = [
         f"SRID=4326;POINT({lon} {lat})" for lon, lat in zip(frame["lon"], frame["lat"], strict=True)
     ]
@@ -148,7 +147,6 @@ def poi_rows() -> pd.DataFrame:
 
 def green_rows() -> pd.DataFrame:
     frame = gpd.read_parquet(RAW / "osm" / "green_areas.parquet")
-    frame = frame[frame["plate"].isin(PILOT_PLATES)]
     return pd.DataFrame(
         {
             "osm_type": frame["osm_type"],

@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 
 from api.db import Db, fetch_all, fetch_one
-from api.params import EndDate, Plate, StartDate, Target, date_range, pilot
+from api.params import EndDate, Plate, StartDate, Target, date_range
 
 router = APIRouter(prefix="/api", tags=["models"])
 
@@ -37,7 +37,6 @@ def forecast(plate: Plate, db: Db, target: Target = "pm2_5") -> dict[str, Any]:
     10-90% band. Live forecasts are preferred; until the worker has issued
     one, the last forecast of the test period is returned and marked
     ``backtest``."""
-    pilot(plate)
     latest = fetch_one(
         db,
         text(
@@ -89,7 +88,6 @@ def backtest(
 ) -> list[dict[str, Any]]:
     """Test-period forecasts of every model next to what happened, for one
     horizon. The test period runs from 2026-06-01 to the end of the data."""
-    pilot(plate)
     period = date_range(start or date(2026, 6, 1), end)
     return fetch_all(
         db,

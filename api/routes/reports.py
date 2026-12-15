@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
 from api.db import Db
-from api.params import Lang, Plate, pilot
+from api.params import Lang, Plate
 from api.reports import builder, pdf
 from api.security import limiter
 
@@ -110,7 +110,6 @@ class Report(BaseModel):
 
 
 def _build(db: Db, plate: int, lang: str) -> dict[str, Any]:
-    pilot(plate)
     try:
         return builder.build(db, plate, lang)
     except LookupError:
@@ -119,7 +118,7 @@ def _build(db: Db, plate: int, lang: str) -> dict[str, Any]:
 
 @router.get("/cities/{plate}/report", response_model=Report)
 def report(plate: Plate, db: Db, lang: Lang = "tr") -> dict[str, Any]:
-    """The smart city report of a pilot city: liveability profile, strengths and
+    """The smart city report of a province: liveability profile, strengths and
     weaknesses, unusual days and the 7-day forecast, written from rule-based
     templates. Every number is listed with its source and year."""
     return _build(db, plate, lang)

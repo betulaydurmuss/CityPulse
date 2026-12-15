@@ -48,7 +48,7 @@ DEFAULT_DAYS = 90
 
 def pilot(plate: int) -> int:
     if plate not in PILOT_PLATES:
-        raise HTTPException(404, "detailed data is only available for the pilot cities")
+        raise HTTPException(404, "station and traffic data are only available for the pilot cities")
     return plate
 
 

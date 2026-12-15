@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 
 from api.db import Db, fetch_all, fetch_one
-from api.params import Plate, PoiCategory, bbox, pilot
+from api.params import Plate, PoiCategory, bbox
 
 router = APIRouter(prefix="/api", tags=["cities"])
 
@@ -178,8 +178,7 @@ def provinces_geojson(db: Db) -> dict[str, Any]:
 
 @router.get("/cities/{plate}/districts")
 def districts_geojson(plate: Plate, db: Db) -> dict[str, Any]:
-    """District boundaries of a pilot city with their place and park counts."""
-    pilot(plate)
+    """District boundaries of a province with their place and park counts."""
     rows = fetch_all(
         db,
         text(
@@ -208,9 +207,8 @@ def pois_geojson(
     ] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_POIS)] = 2_000,
 ) -> dict[str, Any]:
-    """Places in a pilot city, optionally filtered by category and map extent.
+    """Places in a province, optionally filtered by category and map extent.
     Named places come first."""
-    pilot(plate)
     box = bbox(bbox_text)
     rows = fetch_all(
         db,
@@ -249,7 +247,6 @@ class CategoryCount(BaseModel):
 @router.get("/cities/{plate}/pois/summary", response_model=list[CategoryCount])
 def poi_summary(plate: Plate, db: Db) -> list[dict[str, Any]]:
     """Number of places per category, and per 100,000 residents."""
-    pilot(plate)
     return fetch_all(
         db,
         text(
