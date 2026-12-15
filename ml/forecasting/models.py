@@ -5,6 +5,12 @@ weekday a week earlier). Models: Linear Regression, Ridge and a Random
 Forest. Hyperparameters are chosen with RandomizedSearchCV over a 5-fold
 TimeSeriesSplit on training rows ordered by target date, so every validation
 fold lies after the data it was fitted on.
+
+One pooled model covers all 81 provinces (a dummy per province lets it learn
+each one's level). Each tree of the forest is grown on a bootstrap sample of
+at most ``MAX_TREE_ROWS`` rows: the forest as a whole still sees every row,
+but a tree stays the size it had when only the six pilots were modelled, so
+the saved model and the worker's memory stay small.
 """
 
 from dataclasses import dataclass, field
@@ -21,6 +27,7 @@ from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 RANDOM_STATE = 42
+MAX_TREE_ROWS = 10_000
 CV_SPLITS = 5
 SEARCH_ITERATIONS = 20
 RF_SPACE: dict[str, list[Any]] = {
@@ -57,9 +64,18 @@ def tune_ridge(x: pd.DataFrame, y: pd.Series) -> GridSearchCV:
     return search.fit(x, y)
 
 
+def _tree_rows(n_rows: int) -> int | None:
+    return MAX_TREE_ROWS if n_rows > MAX_TREE_ROWS else None
+
+
 def tune_forest(x: pd.DataFrame, y: pd.Series) -> RandomizedSearchCV:
     search = RandomizedSearchCV(
-        RandomForestRegressor(random_state=RANDOM_STATE, n_jobs=-1),
+        RandomForestRegressor(
+            random_state=RANDOM_STATE,
+            n_jobs=-1,
+            # The smallest fold fits on a sixth of the rows; the cap must fit it.
+            max_samples=_tree_rows(len(y) // (CV_SPLITS + 1)),
+        ),
         RF_SPACE,
         n_iter=SEARCH_ITERATIONS,
         cv=TimeSeriesSplit(n_splits=CV_SPLITS),
@@ -69,8 +85,10 @@ def tune_forest(x: pd.DataFrame, y: pd.Series) -> RandomizedSearchCV:
     return search.fit(x, y)
 
 
-def forest(params: dict[str, Any]) -> RandomForestRegressor:
-    return RandomForestRegressor(random_state=RANDOM_STATE, n_jobs=-1, **params)
+def forest(params: dict[str, Any], n_rows: int = 0) -> RandomForestRegressor:
+    return RandomForestRegressor(
+        random_state=RANDOM_STATE, n_jobs=-1, max_samples=_tree_rows(n_rows), **params
+    )
 
 
 def category(values: np.ndarray, target: str) -> np.ndarray:

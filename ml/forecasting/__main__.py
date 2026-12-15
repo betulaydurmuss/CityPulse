@@ -79,10 +79,10 @@ def run(
             models = {
                 "linear": linear().fit(x_train, y_train),
                 "ridge": ridge.best_estimator_,
-                "random_forest": forest(rf_params).fit(x_train, y_train),
+                "random_forest": forest(rf_params, len(y_train)).fit(x_train, y_train),
             }
             interval = residual_interval(
-                forest(rf_params), x_train, y_train, np.arange(len(y_train))
+                forest(rf_params, len(y_train)), x_train, y_train, np.arange(len(y_train))
             )
 
             actual = test.y.to_numpy()
@@ -173,8 +173,10 @@ def model_card(metrics: pd.DataFrame, extra: dict[str, Any]) -> str:
         )
         verdicts.append(verdict)
         importance = extra["importance"][target].head(8)
-        per_city = extra["per_city"][target].copy()
+        everywhere = extra["per_city"][target]
+        per_city = everywhere[everywhere.index.isin(list(NAMES))].copy()
         per_city.index = [NAMES[int(p)] for p in per_city.index]
+        beaten = int((everywhere["random_forest"] < everywhere["persistence"]).sum())
         train_rows, test_rows = extra["rows"][target]
         sections += [
             f"## {LABELS[target]}",
@@ -190,9 +192,14 @@ def model_card(metrics: pd.DataFrame, extra: dict[str, Any]) -> str:
             "",
             *_table(mae.reset_index().astype({"horizon": int})),
             "",
-            "MAE one day ahead, per city:",
+            "MAE one day ahead, per pilot city:",
             "",
             *_table(per_city.rename_axis("city").reset_index()),
+            "",
+            f"Across all {len(everywhere)} provinces the forest beats persistence one day "
+            f"ahead in {beaten}; its median MAE is "
+            f"{everywhere['random_forest'].median():.2f} against "
+            f"{everywhere['persistence'].median():.2f} for persistence.",
             "",
             "Permutation importance one day ahead (increase in MAE when the column is "
             "shuffled): " + ", ".join(f"{name} {value:.2f}" for name, value in importance.items()),
@@ -206,8 +213,9 @@ def model_card(metrics: pd.DataFrame, extra: dict[str, Any]) -> str:
             "",
             "## Task",
             "",
-            "Forecast the daily mean PM2.5 and European AQI of each pilot city one to seven "
-            "days ahead. One model per target and horizon (direct multi-step).",
+            "Forecast the daily mean PM2.5 and European AQI of each of the 81 provincial "
+            "capitals one to seven days ahead. One model per target and horizon (direct "
+            "multi-step), pooled over the provinces with a dummy per province.",
             "",
             *[f"- {v}" for v in verdicts],
             "",
