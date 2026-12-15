@@ -32,6 +32,7 @@ from ml.forecasting.dataset import (
 )
 from ml.forecasting.models import (
     CV_SPLITS,
+    N_JOBS,
     RANDOM_STATE,
     SEARCH_ITERATIONS,
     forest,
@@ -112,7 +113,7 @@ def run(
                     n_repeats=5,
                     random_state=RANDOM_STATE,
                     scoring="neg_mean_absolute_error",
-                    n_jobs=-1,
+                    n_jobs=N_JOBS,
                 )
                 extra["importance"][target] = pd.Series(
                     result.importances_mean, index=x_test.columns

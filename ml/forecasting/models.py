@@ -29,13 +29,17 @@ from sklearn.preprocessing import StandardScaler
 RANDOM_STATE = 42
 MAX_TREE_ROWS = 10_000
 CV_SPLITS = 5
-SEARCH_ITERATIONS = 20
+SEARCH_ITERATIONS = 12
+# Leaves of at least four rows and at most 200 trees keep the 14 saved forests
+# (two targets, seven horizons) to a few hundred megabytes in memory.
 RF_SPACE: dict[str, list[Any]] = {
-    "n_estimators": [200, 300, 500],
+    "n_estimators": [100, 200],
     "max_depth": [None, 8, 12, 16, 24],
-    "min_samples_leaf": [1, 2, 4, 8, 16],
+    "min_samples_leaf": [4, 8, 16],
     "max_features": [0.3, 0.5, 0.7, 1.0, "sqrt"],
 }
+# Parallel workers; each holds a copy of the forest it is growing.
+N_JOBS = 4
 RIDGE_ALPHAS = [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0]
 
 # European AQI bands and the EEA bands for daily PM2.5, in µg/m³.
@@ -72,7 +76,7 @@ def tune_forest(x: pd.DataFrame, y: pd.Series) -> RandomizedSearchCV:
     search = RandomizedSearchCV(
         RandomForestRegressor(
             random_state=RANDOM_STATE,
-            n_jobs=-1,
+            n_jobs=N_JOBS,
             # The smallest fold fits on a sixth of the rows; the cap must fit it.
             max_samples=_tree_rows(len(y) // (CV_SPLITS + 1)),
         ),
@@ -87,7 +91,7 @@ def tune_forest(x: pd.DataFrame, y: pd.Series) -> RandomizedSearchCV:
 
 def forest(params: dict[str, Any], n_rows: int = 0) -> RandomForestRegressor:
     return RandomForestRegressor(
-        random_state=RANDOM_STATE, n_jobs=-1, max_samples=_tree_rows(n_rows), **params
+        random_state=RANDOM_STATE, n_jobs=N_JOBS, max_samples=_tree_rows(n_rows), **params
     )
 
 
