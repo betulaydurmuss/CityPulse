@@ -5,7 +5,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 
 from ml.forecasting.dataset import HORIZONS, TARGETS, TrainOnlyImputer, make_rows
-from worker.jobs import forecast_rows
+from worker.jobs import drop_outages, forecast_rows, latest_origin
 
 
 def _daily(days: int) -> pd.DataFrame:
@@ -78,3 +78,19 @@ def test_no_forecast_without_todays_value() -> None:
     daily.loc[daily["date"] == pd.Timestamp("2026-12-13"), "pm2_5"] = np.nan
     rows = forecast_rows(daily, _bundle(daily), date(2026, 12, 13))
     assert set(rows["target"]) == {"european_aqi"}
+
+
+def test_hours_with_every_pollutant_at_zero_are_dropped() -> None:
+    from pipeline.clean import POLLUTANTS
+
+    air = pd.DataFrame({"plate": 34, "time": pd.date_range("2026-12-14", periods=3, freq="h")})
+    for column in POLLUTANTS:
+        air[column] = [5.0, 0.0, 0.0]
+    air.loc[2, "ozone"] = 0.5  # one pollutant above zero: a real hour
+    assert drop_outages(air)["time"].dt.hour.tolist() == [0, 2]
+
+
+def test_live_forecast_starts_from_the_last_day_with_air_quality() -> None:
+    daily = _daily(81)  # air quality up to 2026-12-13
+    assert latest_origin(daily, date(2026, 12, 14)) == date(2026, 12, 13)
+    assert latest_origin(daily, date(2026, 12, 16)) == date(2026, 12, 13)

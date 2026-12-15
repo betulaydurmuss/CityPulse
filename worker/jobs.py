@@ -106,12 +106,31 @@ def recent_data(centres: pd.DataFrame, today: date) -> tuple[pd.DataFrame, pd.Da
     midnight = pd.Timestamp(today, tz=LOCAL).tz_convert("UTC")
     air = fetch_recent(AIR_URL, centres, fetch_air_quality.POLLUTANTS, forecast_days=1)
     # Hours from today on are CAMS forecasts, not analyses: leave them out.
-    air = air[air["time"] < midnight]
+    air = drop_outages(air[air["time"] < midnight])
     air, _ = clean_hourly(air, [*POLLUTANTS, *INDICES])
     weather = fetch_recent(WEATHER_URL, centres, fetch_weather.VARIABLES, forecast_days=8)
     weather, _ = clean_hourly(weather, WEATHER, nonnegative=WEATHER_NONNEGATIVE)
     daily = daily_air_quality(air).join(daily_weather(weather), how="outer").reset_index()
     return air, daily
+
+
+def drop_outages(air: pd.DataFrame) -> pd.DataFrame:
+    """Drop hours in which every pollutant is exactly zero. CAMS never gives
+    clean air of zero; the API returns such hours when the analysis for a day
+    is missing, and their means would read as a spotless day."""
+    outage = (air[list(POLLUTANTS)].fillna(0) == 0).all(axis=1)
+    if outage.any():
+        log.warning("refresh: dropped %d hours with every pollutant at zero", int(outage.sum()))
+    return air[~outage]
+
+
+def latest_origin(daily: pd.DataFrame, today: date) -> date:
+    """Yesterday, or the last earlier day with air quality if yesterday's
+    analysis is not out yet, so the live forecast does not go blank."""
+    yesterday = today - timedelta(days=1)
+    observed = daily.loc[daily["pm2_5"].notna(), "date"]
+    observed = observed[observed <= pd.Timestamp(yesterday)]
+    return yesterday if observed.empty else min(yesterday, observed.max().date())
 
 
 def upsert(connection: Connection, table: Table, frame: pd.DataFrame) -> int:
@@ -185,8 +204,8 @@ def forecast_rows(daily: pd.DataFrame, bundle: dict[str, Any], origin: date) -> 
 
 def refresh(connection: Connection, today: date | None = None) -> int:
     today = today or today_local()
-    origin = today - timedelta(days=1)
     air, daily = recent_data(centres(connection), today)
+    origin = latest_origin(daily, today)
     store_observed(connection, air, daily, origin)
 
     bundle = joblib.load(newest("forecasting"))
