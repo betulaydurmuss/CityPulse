@@ -2,9 +2,10 @@
 
 Türkiye şehirleri için keşif, analiz ve karar destek platformu.
 
-CityPulse bir Veri Madenciliği dersi projesidir. Altı pilot şehirle başlar:
-İstanbul, Ankara, İzmir, Bursa, Antalya ve Eskişehir. Verinin izin verdiği her
-yerde bu şehirleri 81 ilin tamamıyla karşılaştırır.
+CityPulse bir Veri Madenciliği dersi projesidir. 81 ilin her birinin kendi
+sayfası vardır: mekânlar, hava kalitesi, olağan dışı günler, yedi günlük tahmin
+ve rapor. Altı pilot şehirde (İstanbul, Ankara, İzmir, Bursa, Antalya,
+Eskişehir) bunlara istasyon ölçümleri ve trafik analizi eklenir.
 
 ## Fikir
 
@@ -41,7 +42,7 @@ betiği vardır; `make data` (ya da `uv run python -m pipeline`) bunları sıray
 
 | # | Veri | Kaynak | Betik | Kapsam | Lisans |
 | --- | --- | --- | --- | --- | --- |
-| D1 | Hava kalitesi, model | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS) | `fetch_air_quality` | PM10, PM2.5, NO₂, O₃, SO₂, CO, toz, Avrupa ve ABD AQI. Pilotlar için 2023-01 – 2026-11 saatlik, 81 il merkezi için 2025 | CC BY 4.0, CAMS ve Open-Meteo anılarak |
+| D1 | Hava kalitesi, model | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) (CAMS) | `fetch_air_quality` | PM10, PM2.5, NO₂, O₃, SO₂, CO, toz, Avrupa ve ABD AQI. 81 il merkezi için 2023-01 – 2026-11 saatlik | CC BY 4.0, CAMS ve Open-Meteo anılarak |
 | D2 | Hava kalitesi, ölçüm | [Ulusal Hava Kalitesi İzleme Ağı](https://sim.csb.gov.tr/STN/STN_Report/StationDataDownloadNew) | `fetch_stations` | Altı il merkezine 30 km içindeki 85 sabit istasyonun saatlik ölçümleri, 2023-01'den itibaren | Kamu verisi, kaynak belirtilerek |
 | D3 | Meteoroloji | [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (ERA5) | `fetch_weather` | Sıcaklık, nem, yağış, rüzgâr, basınç, sınır tabaka yüksekliği; saatlik | CC BY 4.0 |
 | D4 | Trafik, İstanbul | [İBB saatlik trafik yoğunluğu](https://data.ibb.gov.tr/en/dataset/hourly-traffic-density-data-set) | `fetch_ibb_traffic` | Geohash hücresi ve saat başına hız ve araç sayısı, 2023-01 – 2025-01 | İBB Açık Veri Lisansı |
@@ -243,7 +244,7 @@ make models                 # kümeleme, olağan dışı günler, tahmin
 
 İşleme adımı şu dosyaları yazar:
 
-- `data/processed/daily.parquet`: pilot şehir ve gün başına bir satır.
+- `data/processed/daily.parquet`: il ve gün başına bir satır (81 il).
 - `features_daily.parquet`: gecikmeler, kayan ortalamalar ve takvim işaretleri.
 - `provinces.parquet`: 81 il.
 - `reports/data_quality.md`: veri kalitesi raporu.
@@ -258,13 +259,13 @@ ve raporlar hemen oluşur. Sonraki açılışlarda yükleme atlanır. Pipeline y
 çalıştırıldıktan sonra elle yeniden yüklemek için `make load` kullanılır. Bu
 komut önce `alembic upgrade head`, sonra `python -m api.load` çalıştırır.
 
-Worker konteyneri pilot şehirleri her sabah yeniler:
+Worker konteyneri 81 ili her sabah yeniler:
 
 - **06:30:** önceki günün CAMS hava kalitesini ve meteorolojisini kaydeder,
   yedi günlük tahmin üretir.
-- **07:00:** son haftanın istasyon ölçümlerini olağan dışı gün modeline göre
-  puanlar.
-- **07:30:** her pilot için günün raporunu iki dilde yazar.
+- **07:00:** yeni günleri olağan dışı gün modeline göre puanlar: pilotlarda
+  son haftanın istasyon ölçümleriyle, diğer illerde CAMS değerleriyle.
+- **07:30:** her il için günün raporunu iki dilde yazar.
 
 Worker eğitilmiş modelleri `models/` klasöründen okur. Her iş elle de
 çalıştırılabilir:
@@ -364,7 +365,7 @@ Sürüm yükseltmeleri sabitlenmiş yığına karşı elle yapılır.
   verisi eklemek.
 - Test hatalarının canlı kullanımla örtüşmesi için eğitim verisine hava tahmini
   hatasını eklemek.
-- Ayrıntılı sayfaları altı pilotun ötesine, önce Kocaeli ve Konya'ya taşımak.
+- İstasyon ölçümlerini pilotların ötesine, önce Kocaeli ve Konya'ya taşımak.
 
 ## Lisans
 
