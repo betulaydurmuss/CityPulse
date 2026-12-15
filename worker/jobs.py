@@ -2,12 +2,13 @@
 days for unusual air.
 
 ``refresh`` runs every morning. It fetches the last two weeks of CAMS air
-quality and the Open-Meteo weather (past and next week) for the six pilots,
-stores the completed days, and forecasts the next seven days from yesterday.
-``scan`` fetches the last week of station readings and scores each new day
-against the DBSCAN model fitted by ``python -m ml.anomaly``. ``report`` then
-writes the day's smart city report for each pilot in both languages, so the
-reports' history is kept.
+quality and the Open-Meteo weather (past and next week) for the 81 provincial
+capitals, stores the completed days, and forecasts the next seven days from
+yesterday. ``scan`` scores each new day against the DBSCAN model fitted by
+``python -m ml.anomaly``: from the last week of station readings in the pilot
+cities, and from the stored CAMS days elsewhere. ``report`` then writes the
+day's smart city report for each province in both languages, so the reports'
+history is kept.
 
 Both read the newest model files from ``models/``; the Compose file mounts
 that folder into the container.
@@ -29,13 +30,14 @@ from sqlalchemy.dialects.postgresql import insert
 from api import tables as t
 from api.load import records
 from api.reports import builder
+from ml.anomaly.model import POLLUTANTS as ANOMALY_POLLUTANTS
 from ml.anomaly.model import describe, score_days
 from ml.forecasting.dataset import HORIZONS, TARGETS, design
 from pipeline import fetch_air_quality, fetch_weather, http
 from pipeline import preprocess_stations as stations_prep
 from pipeline.build_features import build
 from pipeline.clean import POLLUTANTS, clean_hourly
-from pipeline.config import MODELS, PILOT_PLATES
+from pipeline.config import MODELS
 from pipeline.fetch_stations import Portal, fetch_window
 from pipeline.open_meteo import hourly_frame
 from pipeline.preprocess import (
@@ -67,12 +69,9 @@ def newest(task: str) -> Path:
     return files[-1]
 
 
-def pilot_centres(connection: Connection) -> pd.DataFrame:
+def centres(connection: Connection) -> pd.DataFrame:
     rows = connection.execute(
-        text(
-            "SELECT plate, ST_Y(centre) AS lat, ST_X(centre) AS lon"
-            " FROM cities WHERE is_pilot ORDER BY plate"
-        )
+        text("SELECT plate, ST_Y(centre) AS lat, ST_X(centre) AS lon FROM cities ORDER BY plate")
     ).mappings()
     return pd.DataFrame([dict(row) for row in rows])
 
@@ -187,7 +186,7 @@ def forecast_rows(daily: pd.DataFrame, bundle: dict[str, Any], origin: date) -> 
 def refresh(connection: Connection, today: date | None = None) -> int:
     today = today or today_local()
     origin = today - timedelta(days=1)
-    air, daily = recent_data(pilot_centres(connection), today)
+    air, daily = recent_data(centres(connection), today)
     store_observed(connection, air, daily, origin)
 
     bundle = joblib.load(newest("forecasting"))
@@ -224,6 +223,20 @@ def station_days(keep: pd.DataFrame, plate: int, start: date, stop: date) -> pd.
     return stations_prep.city_daily(hourly, stations, by_year)
 
 
+def model_days(connection: Connection, plate: int, start: date, stop: date) -> pd.DataFrame:
+    """Stored daily CAMS means, for provinces without a station model."""
+    columns = [t.air_quality_daily.c[name] for name in ANOMALY_POLLUTANTS]
+    query = select(t.air_quality_daily.c.date, *columns).where(
+        t.air_quality_daily.c.plate == plate,
+        t.air_quality_daily.c.source == "model",
+        t.air_quality_daily.c.date.between(start, stop),
+    )
+    frame = pd.DataFrame([dict(r) for r in connection.execute(query).mappings()])
+    if frame.empty:
+        return frame
+    return frame.assign(date=pd.to_datetime(frame["date"]))
+
+
 def context(connection: Connection, plate: int, start: date, stop: date) -> pd.DataFrame:
     query = (
         select(
@@ -256,9 +269,12 @@ def scan(connection: Connection, today: date | None = None) -> int:
     found = 0
     for plate, entry in bundle.items():
         try:
-            days = station_days(entry["keep"], plate, start, today)
+            if entry.get("source", "station") == "model":
+                days = model_days(connection, plate, start, today)
+            else:
+                days = station_days(entry["keep"], plate, start, today)
         except (RuntimeError, OSError) as error:
-            log.warning("scan: station portal failed for %02d: %s", plate, error)
+            log.warning("scan: no new days for %02d: %s", plate, error)
             continue
         if days.empty:
             continue
@@ -285,11 +301,12 @@ def scan(connection: Connection, today: date | None = None) -> int:
 
 
 def report(connection: Connection, today: date | None = None) -> int:
-    """Store today's report of every pilot in Turkish and English."""
+    """Store today's report of every province in Turkish and English."""
     today = today or today_local()
+    plates = connection.execute(text("SELECT plate FROM cities ORDER BY plate")).scalars().all()
     rows = [
         {"plate": plate, "lang": lang, "body": builder.build(connection, plate, lang, today)}
-        for plate in sorted(PILOT_PLATES)
+        for plate in plates
         for lang in builder.LANGS
     ]
     statement = insert(t.city_reports)
