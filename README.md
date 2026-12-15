@@ -31,6 +31,8 @@ Her cümle bir sayıya, her sayı da adı verilen bir kaynağa dayanır.
 | Hangi illere benziyor? | Karşılaştır | K-Means, hiyerarşik kümeleme, PCA |
 | Olağan dışı bir şey ne zaman oldu? | Olağan dışı günler | DBSCAN; IQR, z-skoru, Isolation Forest ve LOF ile karşılaştırma |
 | Bu hafta hava nasıl olacak? | Tahmin | Doğrusal regresyon, Random Forest |
+| Yarın hava iyi mi, kötü mü? | Sınıflandırma | Karar ağacı, Random Forest; karışıklık matrisi, F1 |
+| Hangi koşullar kirli günle birlikte gelir? | Birliktelik kuralları | Apriori; destek, güven, lift |
 | Sonuçta şehir nasıl? | Rapor | Yaşam profili skoru, kurala dayalı yorum |
 
 ## Veri kaynakları ve lisanslar
@@ -105,6 +107,26 @@ sınırlarını anlatan bir model kartı vardır. Rastgelelik içeren her adımd
   - **Değerlendirme:** Test dönemi Haziran 2026 ve sonrasıdır ve eğitimde hiç
     kullanılmaz. Belirsizlik aralığı, ormanın son eğitim katmanındaki
     hatalarından gelir.
+- **Sınıflandırma** (`ml/classification/`, [kart](reports/model_card_classification.md)).
+  - **Soru:** Yarının günlük PM2.5'i iyi (< 15 µg/m³, DSÖ günlük sınırı), orta
+    (15–25) ya da kötü (≥ 25) mü olacak?
+  - **Modeller:** Taban çizgileri her gün en sık sınıf ve persistence'tır
+    (yarın bugünkü sınıfta kalır). Karar ağacı TimeSeriesSplit üzerinde ızgara
+    aramasıyla, macro F1'e göre ayarlanır. Random Forest ve tahmin modelinin
+    sayısal çıktısının sınıflara bölünmüşü de karşılaştırılır.
+  - **Değerlendirme:** Kötü günler azdır (%5), bu yüzden doğruluk yerine macro
+    F1 kullanılır. Karışıklık matrisi ve sınıf başına precision, recall ve F1
+    raporlanır.
+- **Birliktelik kuralları** (`ml/rules/`, [kart](reports/model_card_rules.md)).
+  - **Sepet:** 81 ilin her günü bir sepettir. Öğeler hava koşulları (zayıf
+    rüzgâr, alçak sınır tabaka, çöl tozu, yağış, soğuk), takvim (ısınma sezonu,
+    hafta sonu) ve hava kalitesi sonucudur (PM2.5 DSÖ sınırının üstünde, temiz
+    gün). Rüzgâr ve toz gibi öğeler her ilin kendi dağılımına göredir.
+  - **Algoritma:** Apriori projede yazıldı (`ml/rules/apriori.py`) ve kaba
+    kuvvet aramayla test edilir. Kuralların sağında yalnız sonuç, solunda yalnız
+    koşullar bulunur. Bir koşul eklemek güveni artırmıyorsa uzun kural atılır.
+  - **Doğrulama:** Kurallar Haziran 2026 öncesinden çıkarılır ve sonraki
+    günlerde yeniden ölçülür.
 - **Yaşam profili** (`api/liveability.py`, [kart](reports/model_card_liveability.md)).
   0–100 arası beş boyut vardır: yaşam olanakları, ulaşım, çevre, sosyal yaşam
   ve gelecek eğilimi. Her gösterge 5. ve 95. yüzdeliklerine kırpılır ve min-max
@@ -147,6 +169,39 @@ sonrasında persistence'tan %15 düşüktür. Yedi günde fark açılır: 2,78'e
 3,84. Orman 1 gün sonrasında PM2.5'te 81 ilin 78'inde, AQI'de 80'inde
 persistence'ı geçer. Pilotlardan Antalya ve Eskişehir'de Ridge biraz daha
 iyidir.
+
+**Sınıflandırma, yarın, test dönemi** (`notebooks/09_classification.ipynb`):
+
+| Yöntem | Doğruluk | Dengeli doğruluk | Macro F1 | Kötü günlerin yakalanan oranı |
+| --- | --- | --- | --- | --- |
+| Her gün "iyi" | 0,885 | 0,333 | 0,313 | %0 |
+| Persistence | 0,901 | 0,637 | 0,637 | %44 |
+| Karar ağacı | 0,868 | 0,721 | 0,621 | %63 |
+| Random Forest | 0,900 | 0,640 | 0,645 | %36 |
+| Tahmin modeli, sınıflara bölünmüş | **0,917** | 0,648 | **0,675** | %38 |
+
+- **Doğruluk yanıltır.** Her gün "iyi" demek günlerin %88'inde doğrudur ama tek
+  bir kötü günü bulmaz.
+- **Karar ağacı kötü günlerin %63'ünü yakalar**, persistence %44'ünü. Bunun
+  bedeli yanlış alarmdır: ağacın "kötü" dediği günlerin yalnızca %32'si gerçekten
+  kötüdür.
+- **En iyi sınıflandırıcı, tahmin modelinin sayısal çıktısıdır.** Sayı, günün
+  sınıf sınırına ne kadar yakın olduğunu taşır; yalnız etiketle eğitilen model
+  bunu kaybeder.
+
+**Birliktelik kuralları** (`notebooks/08_association_rules.ipynb`). 492 sık öğe
+kümesinden 52 kural çıkar. En güçlüleri:
+
+| Koşullar | Sonuç | Güven | Lift | Sonraki günlerde lift |
+| --- | --- | --- | --- | --- |
+| alçak sınır tabaka + çöl tozu + ısınma sezonu | PM2.5 DSÖ sınırının üstünde | 0,73 | 2,97 | 3,57 |
+| alçak sınır tabaka + çöl tozu | PM2.5 DSÖ sınırının üstünde | 0,69 | 2,81 | 6,31 |
+| çöl tozu + zayıf rüzgâr | AQI orta ya da kötü | 0,62 | 2,74 | 3,85 |
+| soğuk + yağış + güçlü rüzgâr | temiz gün | 0,79 | 1,67 | 1,49 |
+
+En güçlü 15 kuralın 13'ü, çıkarıldığı dönemden sonraki günlerde de lift > 1
+verir. Tutmayan ikisi ısınma sezonuna bağlıdır; kontrol döneminde ısınma
+sezonundan yalnızca Kasım vardır.
 
 **Yaşam profili (eşit ağırlık, 81 il).**
 
@@ -201,11 +256,11 @@ Analiz defterlerinin grafikleri `reports/figures/` altındadır.
 
 ```
 pipeline/   indirme, temizleme ve özellik betikleri; KDD adımı başına bir tane
-ml/         kümeleme, olağan dışı gün tespiti, tahmin
+ml/         kümeleme, olağan dışı gün tespiti, tahmin, sınıflandırma, birliktelik kuralları
 api/        FastAPI uygulaması, yaşam profili ve rapor
 worker/     zamanlanmış işler
 web/        React + Vite + TypeScript istemci
-notebooks/  açıklamalı defterler, 01_eda – 07_report
+notebooks/  açıklamalı defterler, 01_eda – 09_classification
 data/       raw, interim, processed (repoya girmez) ve manual (elle hazırlanmış küçük tablolar)
 models/     eğitilmiş modeller (repoya girmez)
 reports/    veri kalitesi raporu, model kartları, grafikler
@@ -280,8 +335,8 @@ uv run python -m worker.main --once refresh   # ya da scan, report
 Defterler:
 
 - `01_eda` `data/processed` klasörünü okur.
-- `02_clustering`, `03_anomaly` ve `04_forecasting` `reports/figures/` altındaki
-  grafikleri çizer.
+- `02_clustering`, `03_anomaly`, `04_forecasting`, `08_association_rules` ve
+  `09_classification` `reports/figures/` altındaki grafikleri çizer.
 - `05_traffic`, `06_liveability` ve `07_report` veritabanını okur.
 - `07_report` ayrıca `docs/` altındaki iki örnek PDF'i yazar.
 
