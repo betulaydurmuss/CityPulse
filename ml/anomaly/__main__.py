@@ -1,4 +1,7 @@
-"""Detect unusual air quality days per pilot city: ``python -m ml.anomaly``.
+"""Detect unusual air quality days per province: ``python -m ml.anomaly``.
+
+The six pilot cities are scored on their monitoring stations; the other 75
+provinces, which have no station series here, on the daily CAMS model values.
 
 Writes ``data/processed/anomalies.parquet`` (one row per city, day and method
 that flagged it, with a score and a likely cause), ``reports/anomaly_overlap.csv``
@@ -25,6 +28,7 @@ from ml.anomaly.model import (
     jaccard,
 )
 from pipeline.config import INTERIM, MODELS, PILOT_CITIES, PROCESSED, RAW, REPORTS
+from pipeline.provinces import PROVINCES
 
 log = logging.getLogger(__name__)
 NAMES = {city.plate: city.name for city in PILOT_CITIES}
@@ -162,6 +166,30 @@ def model_card(
     )
 
 
+def model_section(rates: pd.DataFrame) -> str:
+    """Model card section for the provinces scored on CAMS values."""
+    if rates.empty:
+        return ""
+    share = rates[list(METHODS)].describe().loc[["min", "50%", "max"]] * 100
+    share.index = ["min", "median", "max"]
+    return "\n".join(
+        [
+            "",
+            "## The other 75 provinces (CAMS)",
+            "",
+            f"{len(rates)} provinces have no station series in this project, so the same "
+            "methods run on their daily CAMS values, with the same rules for eps, "
+            "contamination and features. CAMS is a smooth model field: it misses local "
+            "events that only a roadside station sees, and the flagged days are mostly "
+            "regional episodes (dust, wildfire smoke, winter inversions). Share of days "
+            "flagged by each method across these provinces, in percent:",
+            "",
+            *_table(share.round(1).reset_index().rename(columns={"index": "statistic"})),
+            "",
+        ]
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args(argv)
@@ -172,14 +200,24 @@ def main(argv: list[str] | None = None) -> None:
     keep = pd.read_parquet(INTERIM / "stations_keep.parquet")
     latest_keep = keep[keep["year"] == keep["year"].max()].drop(columns="year")
     models, overlaps, rows, cause_rows = [], [], [], []
+    model_rates: list[dict[str, object]] = []
     bundle: dict[int, dict[str, object]] = {}
-    for city in PILOT_CITIES:
-        daily = measured[measured["plate"] == city.plate]
+    pilots = {city.plate for city in PILOT_CITIES}
+    for city in PROVINCES:
+        source = "station" if city.plate in pilots else "model"
+        series = measured if source == "station" else modelled
+        daily = series.loc[series["plate"] == city.plate, ["plate", "date", *POLLUTANTS]]
         if daily.empty:
-            log.warning("anomaly: no station data for %s", city.name)
+            log.warning("anomaly: no %s data for %s", source, city.name)
             continue
         model = fit_city(city.plate, daily)
-        models.append(model)
+        if source == "station":
+            models.append(model)
+        else:
+            model_rates.append(
+                {"plate": city.plate, "days": model.days_available}
+                | {m: float(model.flags[m].mean()) for m in METHODS}
+            )
 
         overlap = (
             jaccard(model.flags)
@@ -187,11 +225,13 @@ def main(argv: list[str] | None = None) -> None:
             .reset_index()
             .melt(id_vars="method_a", var_name="method_b", value_name="jaccard")
         )
-        overlaps.append(overlap.assign(plate=city.plate))
+        if source == "station":
+            overlaps.append(overlap.assign(plate=city.plate))
 
         context = modelled[modelled["plate"] == city.plate].set_index("date")
         # Everything the worker needs to score new days without the history.
         bundle[city.plate] = {
+            "source": source,
             "model": CityModel(
                 model.plate,
                 model.features,
@@ -217,7 +257,8 @@ def main(argv: list[str] | None = None) -> None:
         }
         dbscan_days = model.flags[model.flags["dbscan"]]
         causes = explain(dbscan_days, context)
-        cause_rows.append(causes.to_frame().assign(plate=city.plate))
+        if source == "station":
+            cause_rows.append(causes.to_frame().assign(plate=city.plate))
 
         for method in METHODS:
             days = model.flags.index[model.flags[method]]
@@ -254,6 +295,7 @@ def main(argv: list[str] | None = None) -> None:
     target.mkdir(parents=True, exist_ok=True)
     joblib.dump(bundle, target / f"{date.today()}.joblib", compress=3)
     card = model_card(models, overlap_all, pd.concat(cause_rows), bias)
+    card += model_section(pd.DataFrame(model_rates))
     (REPORTS / "model_card_anomaly.md").write_text(card, encoding="utf-8", newline="\n")
 
 
