@@ -259,8 +259,7 @@ def test_city_detail_joins_text_rank_similar_and_traffic(client: TestClient) -> 
         ("/api/cities/82", 422),
         ("/api/cities/abc", 422),
         ("/api/cities/34?lang=de", 422),
-        ("/api/cities/1/pois", 404),
-        ("/api/cities/1/air-quality", 404),
+        ("/api/cities/1/air-quality?source=station", 404),
         ("/api/cities/6/traffic", 404),
         ("/api/cities/34/pois?category=bar", 422),
         ("/api/cities/34/pois?limit=100000", 422),
@@ -427,7 +426,8 @@ def test_report_pdf_and_limits(client: TestClient) -> None:
     assert response.content.startswith(b"%PDF")
     assert response.headers["content-type"] == "application/pdf"
     assert 'filename="citypulse-istanbul-en.pdf"' in response.headers["content-disposition"]
-    assert client.get("/api/cities/1/report").status_code == 404
+    # Every province has a report now, not only the pilots.
+    assert client.get("/api/cities/1/report").status_code == 200
     statuses = [client.get("/api/cities/34/report.pdf").status_code for _ in range(10)]
     limiter.reset()
     assert statuses[-1] == 429
