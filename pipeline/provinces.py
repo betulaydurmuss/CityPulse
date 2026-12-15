@@ -166,3 +166,11 @@ def try_plate_for(name: str) -> int | None:
         return plate_for(name)
     except KeyError:
         return None
+
+
+_ASCII = str.maketrans("çğıöşüâîûÇĞİÖŞÜÂÎÛ", "cgiosuaiuCGIOSUAIU")
+
+
+def slug(name: str) -> str:
+    """URL form of a province name: "Kahramanmaraş" -> "kahramanmaras"."""
+    return re.sub(r"[^a-z0-9]+", "-", name.translate(_ASCII).lower()).strip("-")

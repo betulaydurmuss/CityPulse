@@ -12,6 +12,8 @@ from pipeline.config import RAW
 
 log = logging.getLogger(__name__)
 
+PAUSE_S = 8.0
+
 
 def province_centres(plates: Sequence[int] | None = None) -> pd.DataFrame:
     """Capital coordinates per province, from the boundaries step."""
@@ -65,7 +67,10 @@ def fetch_hourly(
                 "timezone": "GMT",
                 **(extra or {}),
             }
-            payload = http.get_json(url, params=params, pause=0.3)
+            # A year of hourly data counts as many calls against Open-Meteo's
+            # free quota (5,000 an hour); the pause keeps a full 81-province
+            # pull under it. Cached responses skip the pause.
+            payload = http.get_json(url, params=params, pause=PAUSE_S)
             frame = hourly_frame(payload, variables)
             frame.insert(0, "plate", plate)
             pieces.append(frame)

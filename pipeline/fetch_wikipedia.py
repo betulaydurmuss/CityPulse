@@ -1,4 +1,4 @@
-"""D9 — Short Turkish and English introductions for each pilot city.
+"""D9 — Short Turkish and English introductions for each provincial capital.
 
 The Wikipedia REST summary endpoint returns the lead paragraph of an article
 with its canonical URL, which the explore page shows with a link back, as
@@ -11,15 +11,19 @@ import json
 import logging
 from urllib.parse import quote
 
+import requests
+
 from pipeline import http
-from pipeline.config import PILOT_CITIES, RAW
+from pipeline.config import RAW
+from pipeline.provinces import PROVINCES, slug
 
 log = logging.getLogger(__name__)
 
 OUTPUT = RAW / "wikipedia" / "summaries.json"
 
 # Article titles where the plain city name would land on a disambiguation page
-# or on the province rather than the city.
+# or on the province rather than the city. Other capitals try the plain name,
+# then "<name>, Turkey" (English) when the plain name is ambiguous.
 TITLES: dict[str, dict[str, str]] = {
     "istanbul": {"tr": "İstanbul", "en": "Istanbul"},
     "ankara": {"tr": "Ankara", "en": "Ankara"},
@@ -27,6 +31,10 @@ TITLES: dict[str, dict[str, str]] = {
     "bursa": {"tr": "Bursa", "en": "Bursa"},
     "antalya": {"tr": "Antalya", "en": "Antalya"},
     "eskisehir": {"tr": "Eskişehir", "en": "Eskişehir"},
+    # Capitals whose name differs from the province.
+    "hatay": {"tr": "Antakya", "en": "Antakya"},
+    "kocaeli": {"tr": "İzmit", "en": "İzmit"},
+    "sakarya": {"tr": "Adapazarı", "en": "Adapazarı"},
 }
 
 
@@ -35,6 +43,10 @@ def summary(lang: str, title: str) -> dict[str, str]:
     payload = http.get_json(url)
     if payload.get("type") == "disambiguation":
         raise RuntimeError(f"{lang}:{title} is a disambiguation page")
+    # A place article carries coordinates; "Batman" or "Van" without them is
+    # some other subject, and the next candidate title is tried.
+    if "coordinates" not in payload:
+        raise RuntimeError(f"{lang}:{title} is not a place")
     return {
         "title": payload["title"],
         "extract": payload["extract"],
@@ -44,15 +56,32 @@ def summary(lang: str, title: str) -> dict[str, str]:
     }
 
 
+def candidates(name: str, lang: str) -> list[str]:
+    return [name] if lang == "tr" else [name, f"{name}, Turkey"]
+
+
+def first_summary(lang: str, titles: list[str]) -> dict[str, str] | None:
+    for title in titles:
+        try:
+            return summary(lang, title)
+        except (RuntimeError, requests.HTTPError) as error:
+            log.info("wikipedia: %s:%s skipped (%s)", lang, title, error)
+    return None
+
+
 def main() -> None:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     result: dict[str, dict[str, object]] = {}
-    for city in PILOT_CITIES:
-        titles = TITLES[city.slug]
-        result[city.slug] = {"plate": city.plate} | {
-            lang: summary(lang, title) for lang, title in titles.items()
-        }
-        log.info("wikipedia: %s", city.slug)
+    for province in PROVINCES:
+        key = slug(province.name)
+        entry: dict[str, object] = {"plate": province.plate}
+        for lang in ("tr", "en"):
+            titles = [TITLES[key][lang]] if key in TITLES else candidates(province.name, lang)
+            text = first_summary(lang, titles)
+            if text is not None:
+                entry[lang] = text
+        result[key] = entry
+        log.info("wikipedia: %s", key)
     OUTPUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
