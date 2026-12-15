@@ -95,7 +95,8 @@ sınırlarını anlatan bir model kartı vardır. Rastgelelik içeren her adımd
     mevsim bilgisiyle açıklanır.
 - **Tahmin** (`ml/forecasting.py`, [kart](reports/model_card_forecasting.md)).
   - **Hedef:** Bir ile yedi gün sonrası için günlük PM2.5 ve Avrupa AQI. Her
-    ufuk için ayrı bir model kurulur.
+    ufuk için ayrı bir model kurulur. 81 il tek bir modelde birleştirilir; her il
+    bir gösterge sütunuyla ayrılır.
   - **Özellikler:** Altı kirleticinin gecikmeleri ve kayan ortalamaları, hedef
     günün hava durumu ve takvimi, şehir.
   - **Modeller:** Taban çizgileri persistence ve mevsimsel naif tahmindir.
@@ -138,12 +139,14 @@ durgun hava, ısınma sezonu ya da toz taşınımıyla açıklanır.
 
 | Hedef | Persistence MAE | Ridge MAE | Random Forest MAE | RF R² |
 | --- | --- | --- | --- | --- |
-| PM2.5 (µg/m³) | 3,06 | 2,81 | **2,47** | 0,70 |
-| Avrupa AQI | 4,21 | 3,21 | **3,08** | 0,74 |
+| PM2.5 (µg/m³) | 2,16 | 2,11 | **1,84** | 0,72 |
+| Avrupa AQI | 3,09 | 2,80 | **2,65** | 0,75 |
 
-Ormanın PM2.5 hatası, 1 gün sonrasında persistence'tan %19 düşüktür. Yedi
-günde fark açılır: 3,41'e karşı 5,10. Orman her pilot şehirde en iyi ya da
-diğeriyle eşittir.
+Sayılar 81 ilin test günlerinin ortalamasıdır. Ormanın PM2.5 hatası, 1 gün
+sonrasında persistence'tan %15 düşüktür. Yedi günde fark açılır: 2,78'e karşı
+3,84. Orman 1 gün sonrasında PM2.5'te 81 ilin 78'inde, AQI'de 80'inde
+persistence'ı geçer. Pilotlardan Antalya ve Eskişehir'de Ridge biraz daha
+iyidir.
 
 **Yaşam profili (eşit ağırlık, 81 il).**
 
@@ -232,7 +235,7 @@ Uygulama <http://localhost:8080>, API dokümantasyonu
 - **Tam indirme:** Ev bağlantısında bir saati aşar. Zamanın çoğunu
   OpenStreetMap özütü ve İBB trafik dosyaları alır.
 - **İşleme:** Saniyeler sürer.
-- **Tahmin modeli araması:** Yaklaşık on dakika sürer.
+- **Tahmin modeli araması:** 81 il için yaklaşık yarım saat sürer.
 
 `make data` iki adımdan oluşur; bunlar tek tek de çalıştırılabilir:
 
