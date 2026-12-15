@@ -15,8 +15,9 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from pipeline.clean import MAX_GAP_HOURS, POLLUTANTS
-from pipeline.config import INTERIM, PERIOD_END, PERIOD_START, PILOT_CITIES, PROCESSED, RAW, REPORTS
+from pipeline.config import INTERIM, PERIOD_END, PERIOD_START, PROCESSED, RAW, REPORTS
 from pipeline.preprocess import MIN_HOURS_PER_DAY
+from pipeline.provinces import PROVINCES
 
 log = logging.getLogger(__name__)
 
@@ -44,12 +45,15 @@ def sources_section() -> list[str]:
     provinces = gpd.read_file(RAW / "geo" / "provinces.geojson")
     districts = gpd.read_file(RAW / "geo" / "districts.geojson")
     rows = [
-        ("D1 Air quality, pilot cities (hourly)", f"{_rows('air_quality/pilot_hourly.parquet'):,}"),
+        (
+            "D1 Air quality, 81 provincial capitals (hourly)",
+            f"{_rows('air_quality/hourly.parquet'):,}",
+        ),
         (
             "D1 Air quality, 81 capitals 2025 (hourly)",
             f"{_rows('air_quality/provinces_2025_hourly.parquet'):,}",
         ),
-        ("D3 Weather, pilot cities (hourly)", f"{_rows('weather/pilot_hourly.parquet'):,}"),
+        ("D3 Weather, 81 provincial capitals (hourly)", f"{_rows('weather/hourly.parquet'):,}"),
         (f"D4 İBB traffic, {len(traffic_files)} months (cell-hours)", f"{traffic_rows:,}"),
         ("D6 OpenStreetMap POIs", f"{_rows('osm/pois.parquet'):,}"),
         ("D6 OpenStreetMap green areas", f"{_rows('osm/green_areas.parquet'):,}"),
@@ -124,7 +128,7 @@ def cleaning_section() -> list[str]:
 
 def daily_section() -> list[str]:
     daily = pd.read_parquet(PROCESSED / "daily.parquet")
-    names = {city.plate: city.name for city in PILOT_CITIES}
+    names = {p.plate: p.name for p in PROVINCES}
     missing = daily.drop(columns=["plate", "date"]).isna().groupby(daily["plate"]).sum()
     gaps = missing.loc[:, missing.sum() > 0]
     lines = [

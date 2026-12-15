@@ -104,12 +104,12 @@ def main(argv: list[str] | None = None) -> None:
     INTERIM.mkdir(parents=True, exist_ok=True)
     PROCESSED.mkdir(parents=True, exist_ok=True)
 
-    air_raw = pd.read_parquet(RAW / "air_quality" / "pilot_hourly.parquet")
+    air_raw = pd.read_parquet(RAW / "air_quality" / "hourly.parquet")
     air, air_log = clean_hourly(air_raw, [*POLLUTANTS, *INDICES])
     air = flag_outliers(air, POLLUTANTS)
     air.to_parquet(INTERIM / "air_quality_hourly.parquet", index=False)
 
-    weather_raw = pd.read_parquet(RAW / "weather" / "pilot_hourly.parquet")
+    weather_raw = pd.read_parquet(RAW / "weather" / "hourly.parquet")
     weather, weather_log = clean_hourly(weather_raw, WEATHER, nonnegative=WEATHER_NONNEGATIVE)
     weather.to_parquet(INTERIM / "weather_hourly.parquet", index=False)
 

@@ -35,6 +35,11 @@ TITLES: dict[str, dict[str, str]] = {
     "hatay": {"tr": "Antakya", "en": "Antakya"},
     "kocaeli": {"tr": "İzmit", "en": "İzmit"},
     "sakarya": {"tr": "Adapazarı", "en": "Adapazarı"},
+    # Plain names that are disambiguation pages.
+    "ordu": {"tr": "Ordu (şehir)", "en": "Ordu"},
+    "tokat": {"tr": "Tokat (şehir)", "en": "Tokat"},
+    "hakkari": {"tr": "Hakkâri", "en": "Hakkâri (city)"},
+    "sinop": {"tr": "Sinop", "en": "Sinop, Turkey"},
 }
 
 
@@ -43,9 +48,11 @@ def summary(lang: str, title: str) -> dict[str, str]:
     payload = http.get_json(url)
     if payload.get("type") == "disambiguation":
         raise RuntimeError(f"{lang}:{title} is a disambiguation page")
-    # A place article carries coordinates; "Batman" or "Van" without them is
-    # some other subject, and the next candidate title is tried.
-    if "coordinates" not in payload:
+    # A place article carries coordinates (Turkish city articles often do not,
+    # but they say "şehir"); "Batman" or "Van" in English without them is some
+    # other subject, and the next candidate title is tried.
+    is_city = lang == "tr" and any(w in payload.get("extract", "") for w in ("şehir", "şehr"))
+    if "coordinates" not in payload and not is_city:
         raise RuntimeError(f"{lang}:{title} is not a place")
     return {
         "title": payload["title"],
