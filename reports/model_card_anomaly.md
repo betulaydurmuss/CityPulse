@@ -1,6 +1,6 @@
 # Model card: unusual air quality days
 
-Trained 2026-12-14 with `python -m ml.anomaly`.
+Trained 2026-12-15 with `python -m ml.anomaly`.
 
 ## Task
 
@@ -16,12 +16,12 @@ min_samples = 2 × dimensions. eps is the k-distance just before the knee of the
 
 | city | days | pollutants | min_samples | eps | anomalies | rate |
 | --- | --- | --- | --- | --- | --- | --- |
-| İstanbul | 1430 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 1.672 | 29 | 2.0% |
 | Ankara | 1430 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 1.467 | 25 | 1.7% |
-| İzmir | 1001 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 2.065 | 13 | 1.3% |
-| Bursa | 1414 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 2.093 | 5 | 0.4% |
 | Antalya | 1374 | pm10, pm2_5, ozone, sulphur_dioxide, carbon_monoxide | 10 | 1.892 | 8 | 0.6% |
+| Bursa | 1414 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 2.093 | 5 | 0.4% |
 | Eskişehir | 1379 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 1.798 | 31 | 2.2% |
+| İstanbul | 1430 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 1.672 | 29 | 2.0% |
+| İzmir | 1001 | pm10, pm2_5, nitrogen_dioxide, ozone, sulphur_dioxide, carbon_monoxide | 12 | 2.065 | 13 | 1.3% |
 
 ## Days flagged by each method
 
@@ -29,12 +29,12 @@ Isolation Forest and LOF use DBSCAN's anomaly rate as their contamination, so th
 
 | city | dbscan | iqr | zscore | isolation_forest | lof |
 | --- | --- | --- | --- | --- | --- |
-| İstanbul | 29 | 132 | 58 | 29 | 29 |
 | Ankara | 25 | 120 | 53 | 25 | 25 |
-| İzmir | 13 | 96 | 46 | 13 | 13 |
-| Bursa | 5 | 153 | 66 | 5 | 5 |
 | Antalya | 8 | 156 | 60 | 8 | 8 |
+| Bursa | 5 | 153 | 66 | 5 | 5 |
 | Eskişehir | 31 | 163 | 73 | 31 | 31 |
+| İstanbul | 29 | 132 | 58 | 29 | 29 |
+| İzmir | 13 | 96 | 46 | 13 | 13 |
 
 ## Overlap between methods
 
@@ -58,8 +58,8 @@ Same-day context from the modelled tables: dust at or above the city's 90th perc
 | heating season | 28 |
 | unexplained | 15 |
 | dust transport | 8 |
-| dust transport, stagnant air | 3 |
 | dust transport, stagnant air, heating season | 3 |
+| dust transport, stagnant air | 3 |
 | stagnant air | 2 |
 
 ## Modelled (CAMS) against measured
@@ -92,3 +92,13 @@ Daily values where both exist. Bias is CAMS minus station.
 - No ground truth: a flagged day is a day worth a look, not a confirmed event.
 - Stations change over time; the city mean on a day depends on which ones report.
 - Causes are rules on daily means, not attribution.
+
+## The other 75 provinces (CAMS)
+
+75 provinces have no station series in this project, so the same methods run on their daily CAMS values, with the same rules for eps, contamination and features. CAMS is a smooth model field: it misses local events that only a roadside station sees, and the flagged days are mostly regional episodes (dust, wildfire smoke, winter inversions). Share of days flagged by each method across these provinces, in percent:
+
+| statistic | dbscan | iqr | zscore | isolation_forest | lof |
+| --- | --- | --- | --- | --- | --- |
+| min | 0.10 | 5.40 | 2.40 | 0.10 | 0.10 |
+| median | 0.80 | 10.00 | 4.50 | 0.80 | 0.80 |
+| max | 2.70 | 16.00 | 6.40 | 2.70 | 2.70 |
