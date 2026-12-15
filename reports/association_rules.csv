@@ -1,0 +1,53 @@
+antecedent,consequent,support,confidence,lift,check_support,check_confidence,check_lift,check_rows,antecedent_tr,consequent_tr
+blh_low + dust_high + heating_season,pm25_over_who,0.0073,0.7312,2.9738,0.0005,0.4118,3.5714,17,sınır tabaka alçak + çöl tozu yüksek + ısınma sezonu,PM2.5 DSÖ günlük sınırının üstünde
+blh_low + dust_high,pm25_over_who,0.0116,0.6915,2.8127,0.0054,0.7273,6.3080,110,sınır tabaka alçak + çöl tozu yüksek,PM2.5 DSÖ günlük sınırının üstünde
+dust_high + wind_low,pm25_over_who,0.0134,0.6821,2.7745,0.0033,0.6901,5.9859,71,çöl tozu yüksek + rüzgâr zayıf,PM2.5 DSÖ günlük sınırının üstünde
+blh_low + dust_high + heating_season,aqi_moderate,0.0063,0.6270,2.7715,0.0003,0.2353,1.6073,17,sınır tabaka alçak + çöl tozu yüksek + ısınma sezonu,AQI orta ya da kötü
+dust_high + wind_low,aqi_moderate,0.0121,0.6191,2.7366,0.0027,0.5634,3.8484,71,çöl tozu yüksek + rüzgâr zayıf,AQI orta ya da kötü
+blh_low + dust_high,aqi_moderate,0.0101,0.6021,2.6617,0.0043,0.5727,3.9122,110,sınır tabaka alçak + çöl tozu yüksek,AQI orta ya da kötü
+dust_high + heating_season,pm25_over_who,0.0184,0.6494,2.6413,0.0006,0.2250,1.9515,40,çöl tozu yüksek + ısınma sezonu,PM2.5 DSÖ günlük sınırının üstünde
+dust_high + heating_season + weekend,aqi_moderate,0.0050,0.5681,2.5112,0.0002,0.0938,0.6404,32,çöl tozu yüksek + ısınma sezonu + hafta sonu,AQI orta ya da kötü
+dust_high + heating_season,aqi_moderate,0.0160,0.5640,2.4933,0.0003,0.1000,0.6831,40,çöl tozu yüksek + ısınma sezonu,AQI orta ya da kötü
+dust_high + hot,aqi_moderate,0.0083,0.5541,2.4493,0.0010,0.5357,3.6594,28,çöl tozu yüksek + sıcak (≥ 25 °C),AQI orta ya da kötü
+dust_high + humid,pm25_over_who,0.0061,0.5990,2.4364,0.0053,0.7453,6.4642,106,çöl tozu yüksek + nem yüksek,PM2.5 DSÖ günlük sınırının üstünde
+dust_high + humid,aqi_moderate,0.0053,0.5243,2.3175,0.0044,0.6132,4.1887,106,çöl tozu yüksek + nem yüksek,AQI orta ya da kötü
+dust_high,pm25_over_who,0.0555,0.5522,2.2459,0.0157,0.6203,5.3803,374,çöl tozu yüksek,PM2.5 DSÖ günlük sınırının üstünde
+blh_low + heating_season + wind_low,pm25_over_who,0.0484,0.5434,2.2100,0.0140,0.3416,2.9627,606,sınır tabaka alçak + ısınma sezonu + rüzgâr zayıf,PM2.5 DSÖ günlük sınırının üstünde
+blh_low + humid + wind_low,pm25_over_who,0.0280,0.5372,2.1849,0.0162,0.3670,3.1829,654,sınır tabaka alçak + nem yüksek + rüzgâr zayıf,PM2.5 DSÖ günlük sınırının üstünde
+dust_high,aqi_moderate,0.0494,0.4919,2.1743,0.0138,0.5455,3.7259,374,çöl tozu yüksek,AQI orta ya da kötü
+heating_season + humid + wind_low,pm25_over_who,0.0339,0.5275,2.1453,0.0105,0.3545,3.0751,440,ısınma sezonu + nem yüksek + rüzgâr zayıf,PM2.5 DSÖ günlük sınırının üstünde
+blh_low + wind_low,pm25_over_who,0.0550,0.5245,2.1332,0.0278,0.3497,3.0335,1178,sınır tabaka alçak + rüzgâr zayıf,PM2.5 DSÖ günlük sınırının üstünde
+heating_season + wind_low,pm25_over_who,0.0693,0.5077,2.0649,0.0144,0.2872,2.4914,745,ısınma sezonu + rüzgâr zayıf,PM2.5 DSÖ günlük sınırının üstünde
+blh_low + heating_season + wind_low,aqi_moderate,0.0404,0.4533,2.0038,0.0106,0.2591,1.7697,606,sınır tabaka alçak + ısınma sezonu + rüzgâr zayıf,AQI orta ya da kötü
+blh_low + humid + wind_low,aqi_moderate,0.0234,0.4478,1.9796,0.0136,0.3073,2.0994,654,sınır tabaka alçak + nem yüksek + rüzgâr zayıf,AQI orta ya da kötü
+blh_low + wind_low,aqi_moderate,0.0464,0.4428,1.9572,0.0232,0.2920,1.9948,1178,sınır tabaka alçak + rüzgâr zayıf,AQI orta ya da kötü
+heating_season + humid + wind_low,aqi_moderate,0.0279,0.4336,1.9168,0.0082,0.2750,1.8785,440,ısınma sezonu + nem yüksek + rüzgâr zayıf,AQI orta ya da kötü
+blh_low + heating_season + humid,pm25_over_who,0.0412,0.4710,1.9158,0.0158,0.3264,2.8307,717,sınır tabaka alçak + ısınma sezonu + nem yüksek,PM2.5 DSÖ günlük sınırının üstünde
+hot + wind_low,aqi_moderate,0.0068,0.4324,1.9112,0.0076,0.3228,2.2048,347,sıcak (≥ 25 °C) + rüzgâr zayıf,AQI orta ya da kötü
+heating_season + wind_low,aqi_moderate,0.0573,0.4197,1.8553,0.0112,0.2228,1.5220,745,ısınma sezonu + rüzgâr zayıf,AQI orta ya da kötü
+blh_low + heating_season,pm25_over_who,0.0846,0.4535,1.8444,0.0225,0.2744,2.3804,1217,sınır tabaka alçak + ısınma sezonu,PM2.5 DSÖ günlük sınırının üstünde
+blh_low + humid,pm25_over_who,0.0434,0.4515,1.8365,0.0248,0.3158,2.7394,1162,sınır tabaka alçak + nem yüksek,PM2.5 DSÖ günlük sınırının üstünde
+humid + wind_low,pm25_over_who,0.0391,0.4509,1.8340,0.0196,0.2780,2.4116,1043,nem yüksek + rüzgâr zayıf,PM2.5 DSÖ günlük sınırının üstünde
+blh_low,pm25_over_who,0.0948,0.4424,1.7995,0.0449,0.3092,2.6818,2154,sınır tabaka alçak,PM2.5 DSÖ günlük sınırının üstünde
+cold + rain + wind_high,clean_day,0.0128,0.7902,1.6659,0.0016,1.0000,1.4918,23,soğuk (< 5 °C) + yağış ≥ 1 mm + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+cold + weekend + wind_high,clean_day,0.0064,0.7600,1.6022,0.0019,1.0000,1.4918,28,soğuk (< 5 °C) + hafta sonu + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+cold + humid + wind_high,clean_day,0.0093,0.7470,1.5748,0.0013,0.9500,1.4173,20,soğuk (< 5 °C) + nem yüksek + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+cold + wind_high,clean_day,0.0242,0.7378,1.5555,0.0039,0.9508,1.4185,61,soğuk (< 5 °C) + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+rain + weekend + wind_high,clean_day,0.0196,0.6721,1.4169,0.0186,0.7977,1.1900,346,yağış ≥ 1 mm + hafta sonu + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+humid + rain + wind_high,clean_day,0.0264,0.6635,1.3988,0.0216,0.7529,1.1233,425,nem yüksek + yağış ≥ 1 mm + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+rain + wind_high,clean_day,0.0597,0.6553,1.3814,0.0499,0.7613,1.1358,972,yağış ≥ 1 mm + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+humid + weekend + wind_high,clean_day,0.0095,0.6484,1.3670,0.0080,0.7933,1.1835,150,nem yüksek + hafta sonu + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+cold + rain + weekend,clean_day,0.0091,0.6449,1.3595,0.0021,0.8611,1.2846,36,soğuk (< 5 °C) + yağış ≥ 1 mm + hafta sonu,temiz gün (PM2.5 < 10)
+weekend + wind_high,clean_day,0.0505,0.6405,1.3503,0.0631,0.7946,1.1854,1178,hafta sonu + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+humid + wind_high,clean_day,0.0294,0.6361,1.3409,0.0263,0.7471,1.1146,522,nem yüksek + rüzgâr güçlü,temiz gün (PM2.5 < 10)
+cold + rain,clean_day,0.0312,0.6356,1.3400,0.0049,0.8372,1.2490,86,soğuk (< 5 °C) + yağış ≥ 1 mm,temiz gün (PM2.5 < 10)
+wind_high,clean_day,0.1557,0.6217,1.3107,0.1958,0.7835,1.1688,3704,rüzgâr güçlü,temiz gün (PM2.5 < 10)
+rain + weekend,clean_day,0.0535,0.5565,1.1731,0.0561,0.7466,1.1139,1113,yağış ≥ 1 mm + hafta sonu,temiz gün (PM2.5 < 10)
+hot + weekend,clean_day,0.0219,0.5407,1.1399,0.0375,0.5668,0.8455,981,sıcak (≥ 25 °C) + hafta sonu,temiz gün (PM2.5 < 10)
+rain,clean_day,0.1694,0.5363,1.1306,0.1812,0.6840,1.0204,3927,yağış ≥ 1 mm,temiz gün (PM2.5 < 10)
+hot,clean_day,0.0741,0.5048,1.0642,0.1483,0.5976,0.8915,3678,sıcak (≥ 25 °C),temiz gün (PM2.5 < 10)
+cold + weekend,clean_day,0.0196,0.5025,1.0594,0.0043,0.8630,1.2875,73,soğuk (< 5 °C) + hafta sonu,temiz gün (PM2.5 < 10)
+weekend,clean_day,0.1406,0.4912,1.0355,0.1916,0.6743,1.0059,4212,hafta sonu,temiz gün (PM2.5 < 10)
+holiday,clean_day,0.0203,0.4874,1.0275,0.0110,0.6708,1.0007,243,resmî tatil,temiz gün (PM2.5 < 10)
+cold,clean_day,0.0678,0.4856,1.0237,0.0175,0.7945,1.1852,326,soğuk (< 5 °C),temiz gün (PM2.5 < 10)
+humid,clean_day,0.1066,0.4252,0.8964,0.1168,0.5760,0.8593,3007,nem yüksek,temiz gün (PM2.5 < 10)
