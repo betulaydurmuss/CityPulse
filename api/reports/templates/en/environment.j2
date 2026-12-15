@@ -3,8 +3,9 @@ Annual mean PM2.5 is {{ air.pm2_5_mean.value }} (81-province average {{ air.pm2_
 {% endif %}
 
 {% set a = anomalies %}
+{% set where = 'the station measurements' if a.source == 'station' else 'the CAMS model values' %}
 {% if a.count %}
-In the last 90 days DBSCAN flagged {{ a.count }} day{{ 's' if a.count != 1 }} in the station measurements as unusual. Most common likely cause: {{ a.top_cause }} ({{ a.top_cause_days }} day{{ 's' if a.top_cause_days != 1 }}).
+In the last 90 days DBSCAN flagged {{ a.count }} day{{ 's' if a.count != 1 }} in {{ where }} as unusual. Most common likely cause: {{ a.top_cause }} ({{ a.top_cause_days }} day{{ 's' if a.top_cause_days != 1 }}).
 
 {% for d in a.recent %}
 {{ d.date|day }}: {{ d.causes }}.
@@ -13,5 +14,5 @@ In the last 90 days DBSCAN flagged {{ a.count }} day{{ 's' if a.count != 1 }} in
 {% endif %}
 {% endfor %}
 {% else %}
-DBSCAN flagged no unusual days in the station measurements in the last 90 days.
+DBSCAN flagged no unusual days in {{ where }} in the last 90 days.
 {% endif %}

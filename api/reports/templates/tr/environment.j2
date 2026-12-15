@@ -3,8 +3,9 @@ Yıllık ortalama PM2.5 {{ air.pm2_5_mean.value }} (81 il ortalaması {{ air.pm2
 {% endif %}
 
 {% set a = anomalies %}
+{% set where = 'istasyon ölçümlerinde' if a.source == 'station' else 'CAMS model değerlerinde' %}
 {% if a.count %}
-Son 90 günde DBSCAN, istasyon ölçümlerinde {{ a.count }} günü olağan dışı olarak işaretledi. En sık olası neden: {{ a.top_cause }} ({{ a.top_cause_days }} gün).
+Son 90 günde DBSCAN, {{ where }} {{ a.count }} günü olağan dışı olarak işaretledi. En sık olası neden: {{ a.top_cause }} ({{ a.top_cause_days }} gün).
 
 {% for d in a.recent %}
 {{ d.date|day }}: {{ d.causes }}.
@@ -13,5 +14,5 @@ Son 90 günde DBSCAN, istasyon ölçümlerinde {{ a.count }} günü olağan dı�
 {% endif %}
 {% endfor %}
 {% else %}
-Son 90 günde DBSCAN istasyon ölçümlerinde olağan dışı gün işaretlemedi.
+Son 90 günde DBSCAN {{ where }} olağan dışı gün işaretlemedi.
 {% endif %}

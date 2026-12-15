@@ -196,6 +196,8 @@ def _anomaly_context(conn: Connection, plate: int, today: date, lang: str) -> di
         days.append({"date": row["date"], "causes": ", ".join(causes.get(p, p) for p in parts)})
     top = counter.most_common(1)
     return {
+        # The pilots are scanned on their stations, the other provinces on CAMS.
+        "source": "station" if plate in PILOT_PLATES else "model",
         "count": len(days),
         "days": days,
         "recent": days[:5],
