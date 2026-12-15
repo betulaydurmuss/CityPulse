@@ -1,13 +1,13 @@
 # Model card: air quality forecast
 
-Trained 2026-12-14 with `python -m ml.forecasting`.
+Trained 2026-12-15 with `python -m ml.forecasting`.
 
 ## Task
 
-Forecast the daily mean PM2.5 and European AQI of each pilot city one to seven days ahead. One model per target and horizon (direct multi-step).
+Forecast the daily mean PM2.5 and European AQI of each of the 81 provincial capitals one to seven days ahead. One model per target and horizon (direct multi-step), pooled over the provinces with a dummy per province.
 
-- **PM2.5 (µg/m³): the Random Forest beats persistence at one day** (MAE 2.47 against 3.06, 19% lower error).
-- **European AQI: the Random Forest beats persistence at one day** (MAE 3.08 against 4.21, 27% lower error).
+- **PM2.5 (µg/m³): the Random Forest beats persistence at one day** (MAE 1.84 against 2.16, 15% lower error).
+- **European AQI: the Random Forest beats persistence at one day** (MAE 2.65 against 3.09, 14% lower error).
 
 ## Data and split
 
@@ -19,88 +19,92 @@ Test period: target dates from 2026-06-01 on, never used for fitting or tuning. 
 
 - Baselines: persistence (target day = origin day) and seasonal naive (same weekday one week before the target day).
 - Linear Regression and Ridge (alpha tuned per horizon), both on standardised features.
-- Random Forest, random_state = 42, tuned with RandomizedSearchCV (20 settings) over a 5-fold TimeSeriesSplit at one day and reused for longer horizons.
+- Random Forest, random_state = 42, tuned with RandomizedSearchCV (12 settings) over a 5-fold TimeSeriesSplit at one day and reused for longer horizons.
 - Uncertainty band: the 10th to 90th percentile of the forest's errors on the last time-series fold of the training period.
 
 Band accuracy counts days whose forecast falls in the same band as the actual value (European AQI bands 20/40/60/80/100; EEA PM2.5 bands 10/20/25/50/75 µg/m³).
 
 ## PM2.5 (µg/m³)
 
-7,440 training rows and 1,098 test rows at one day. Forest settings: `{'n_estimators': 300, 'min_samples_leaf': 2, 'max_features': 1.0, 'max_depth': 16}`.
+100,437 training rows and 14,823 test rows at one day. Forest settings: `{'n_estimators': 100, 'min_samples_leaf': 4, 'max_features': 1.0, 'max_depth': None}`.
 
 One day ahead, test period:
 
 | method | mae | rmse | r2 | band accuracy |
 | --- | --- | --- | --- | --- |
-| persistence | 3.06 | 4.72 | 0.44 | 0.68 |
-| seasonal_naive | 5.10 | 7.37 | -0.37 | 0.52 |
-| linear | 2.82 | 3.76 | 0.64 | 0.72 |
-| ridge | 2.81 | 3.75 | 0.65 | 0.72 |
-| random_forest | 2.47 | 3.43 | 0.70 | 0.73 |
+| persistence | 2.16 | 3.38 | 0.59 | 0.80 |
+| seasonal_naive | 3.84 | 5.53 | -0.10 | 0.66 |
+| linear | 2.12 | 2.98 | 0.68 | 0.80 |
+| ridge | 2.11 | 2.98 | 0.68 | 0.80 |
+| random_forest | 1.84 | 2.78 | 0.72 | 0.82 |
 
 MAE by horizon (days):
 
 | horizon | persistence | seasonal_naive | linear | ridge | random_forest |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 3.06 | 5.10 | 2.82 | 2.81 | 2.47 |
-| 2 | 4.50 | 5.10 | 3.56 | 3.53 | 3.10 |
-| 3 | 4.97 | 5.10 | 3.73 | 3.70 | 3.26 |
-| 4 | 5.20 | 5.10 | 3.84 | 3.79 | 3.34 |
-| 5 | 5.16 | 5.10 | 3.88 | 3.84 | 3.39 |
-| 6 | 5.06 | 5.10 | 3.91 | 3.87 | 3.44 |
-| 7 | 5.10 | 5.10 | 3.91 | 3.86 | 3.41 |
+| 1 | 2.16 | 3.84 | 2.12 | 2.11 | 1.84 |
+| 2 | 3.14 | 3.84 | 2.84 | 2.81 | 2.46 |
+| 3 | 3.57 | 3.84 | 3.07 | 3.03 | 2.62 |
+| 4 | 3.75 | 3.84 | 3.17 | 3.13 | 2.69 |
+| 5 | 3.79 | 3.84 | 3.22 | 3.19 | 2.73 |
+| 6 | 3.82 | 3.84 | 3.26 | 3.22 | 2.75 |
+| 7 | 3.84 | 3.84 | 3.28 | 3.24 | 2.78 |
 
-MAE one day ahead, per city:
+MAE one day ahead, per pilot city:
 
 | city | persistence | ridge | random_forest |
 | --- | --- | --- | --- |
-| Ankara | 3.20 | 3.36 | 2.91 |
-| Antalya | 1.49 | 1.69 | 1.44 |
-| Bursa | 3.36 | 2.60 | 2.57 |
-| Eskişehir | 2.60 | 2.08 | 2.08 |
-| İstanbul | 4.42 | 4.48 | 3.21 |
-| İzmir | 3.29 | 2.63 | 2.60 |
+| Ankara | 3.20 | 3.35 | 2.64 |
+| Antalya | 1.49 | 1.41 | 1.44 |
+| Bursa | 3.36 | 2.72 | 2.56 |
+| Eskişehir | 2.60 | 2.01 | 2.08 |
+| İstanbul | 4.42 | 4.12 | 3.63 |
+| İzmir | 3.29 | 2.94 | 2.49 |
 
-Permutation importance one day ahead (increase in MAE when the column is shuffled): pm2_5 2.20, wind_speed_mean_target_day 0.45, blh_mean_target_day 0.18, city_7 0.15, nitrogen_dioxide_lag7 0.11, ozone_lag1 0.10, city_34 0.10, pressure_mean_target_day 0.09
+Across all 81 provinces the forest beats persistence one day ahead in 78; its median MAE is 1.66 against 1.86 for persistence.
+
+Permutation importance one day ahead (increase in MAE when the column is shuffled): pm2_5 2.60, precipitation_sum_target_day 0.12, wind_v_target_day 0.11, wind_speed_mean_target_day 0.07, blh_mean_target_day 0.04, pm2_5_lag1 0.03, pm2_5_mean7 0.03, nitrogen_dioxide_lag7 0.02
 
 ## European AQI
 
-7,440 training rows and 1,098 test rows at one day. Forest settings: `{'n_estimators': 300, 'min_samples_leaf': 2, 'max_features': 1.0, 'max_depth': 16}`.
+100,440 training rows and 14,823 test rows at one day. Forest settings: `{'n_estimators': 100, 'min_samples_leaf': 4, 'max_features': 1.0, 'max_depth': None}`.
 
 One day ahead, test period:
 
 | method | mae | rmse | r2 | band accuracy |
 | --- | --- | --- | --- | --- |
-| persistence | 4.21 | 5.69 | 0.45 | 0.80 |
-| seasonal_naive | 7.21 | 9.19 | -0.42 | 0.67 |
-| linear | 3.21 | 4.08 | 0.72 | 0.85 |
-| ridge | 3.21 | 4.08 | 0.72 | 0.85 |
-| random_forest | 3.08 | 3.93 | 0.74 | 0.87 |
+| persistence | 3.09 | 4.25 | 0.63 | 0.87 |
+| seasonal_naive | 5.45 | 7.09 | -0.02 | 0.78 |
+| linear | 2.79 | 3.63 | 0.73 | 0.89 |
+| ridge | 2.80 | 3.64 | 0.73 | 0.89 |
+| random_forest | 2.65 | 3.52 | 0.75 | 0.89 |
 
 MAE by horizon (days):
 
 | horizon | persistence | seasonal_naive | linear | ridge | random_forest |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 4.21 | 7.21 | 3.21 | 3.21 | 3.08 |
-| 2 | 6.22 | 7.21 | 4.08 | 4.08 | 3.74 |
-| 3 | 7.01 | 7.21 | 4.22 | 4.22 | 3.71 |
-| 4 | 7.27 | 7.21 | 4.28 | 4.27 | 3.71 |
-| 5 | 7.17 | 7.21 | 4.30 | 4.30 | 3.77 |
-| 6 | 7.04 | 7.21 | 4.34 | 4.34 | 3.78 |
-| 7 | 7.21 | 7.21 | 4.35 | 4.35 | 3.85 |
+| 1 | 3.09 | 5.45 | 2.79 | 2.80 | 2.65 |
+| 2 | 4.44 | 5.45 | 3.68 | 3.67 | 3.42 |
+| 3 | 5.07 | 5.45 | 3.96 | 3.95 | 3.63 |
+| 4 | 5.34 | 5.45 | 4.07 | 4.06 | 3.70 |
+| 5 | 5.39 | 5.45 | 4.12 | 4.11 | 3.73 |
+| 6 | 5.42 | 5.45 | 4.16 | 4.15 | 3.77 |
+| 7 | 5.45 | 5.45 | 4.18 | 4.17 | 3.78 |
 
-MAE one day ahead, per city:
+MAE one day ahead, per pilot city:
 
 | city | persistence | ridge | random_forest |
 | --- | --- | --- | --- |
-| Ankara | 4.45 | 3.70 | 3.75 |
-| Antalya | 2.24 | 2.40 | 2.29 |
-| Bursa | 4.40 | 3.36 | 3.11 |
-| Eskişehir | 4.04 | 3.08 | 3.20 |
-| İstanbul | 5.12 | 3.85 | 3.57 |
-| İzmir | 4.98 | 2.88 | 2.54 |
+| Ankara | 4.45 | 3.94 | 3.60 |
+| Antalya | 2.24 | 2.04 | 2.12 |
+| Bursa | 4.40 | 3.44 | 3.30 |
+| Eskişehir | 4.04 | 3.16 | 3.25 |
+| İstanbul | 5.12 | 4.16 | 4.40 |
+| İzmir | 4.98 | 3.80 | 3.49 |
 
-Permutation importance one day ahead (increase in MAE when the column is shuffled): european_aqi 2.94, wind_speed_mean_target_day 0.99, nitrogen_dioxide_lag7 0.21, city_34 0.20, wind_v_target_day 0.19, city_7 0.18, precipitation_sum_target_day 0.13, blh_mean_target_day 0.08
+Across all 81 provinces the forest beats persistence one day ahead in 80; its median MAE is 2.58 against 2.91 for persistence.
+
+Permutation importance one day ahead (increase in MAE when the column is shuffled): european_aqi 3.62, precipitation_sum_target_day 0.17, wind_v_target_day 0.12, wind_speed_mean_target_day 0.11, nitrogen_dioxide_lag7 0.06, european_aqi_mean7 0.05, pressure_mean_target_day 0.03, blh_mean_target_day 0.02
 
 ## Limitations
 
