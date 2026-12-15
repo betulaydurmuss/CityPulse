@@ -47,6 +47,8 @@ models:
 	uv run python -m ml.clustering
 	uv run python -m ml.anomaly
 	uv run python -m ml.forecasting
+	uv run python -m ml.rules
+	uv run python -m ml.classification
 
 # Against the Compose database on localhost; see DB_PORT in .env.
 DB_URL ?= postgresql+psycopg://citypulse:change-me@127.0.0.1:5433/citypulse
