@@ -1,0 +1,16 @@
+method,actual,good,moderate,poor
+majority,good,13114,0,0
+majority,moderate,1457,0,0
+majority,poor,252,0,0
+persistence,good,12496,581,37
+persistence,moderate,607,747,103
+persistence,poor,19,121,112
+decision_tree,good,11779,1247,88
+decision_tree,moderate,286,930,241
+decision_tree,poor,9,85,158
+random_forest,good,12340,763,11
+random_forest,moderate,484,907,66
+random_forest,poor,17,145,90
+forecast_band,good,12625,485,4
+forecast_band,moderate,530,871,56
+forecast_band,poor,12,143,97
