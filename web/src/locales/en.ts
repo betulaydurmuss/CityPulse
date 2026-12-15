@@ -86,6 +86,8 @@ export const en: Strings = {
     rushSpeed: "Rush-hour speed",
     trafficSource: "TomTom Traffic Index 2025",
     noTraffic: "This city is not in the TomTom Traffic Index.",
+    pilotOnly:
+      "Station measurements were collected for the six pilot cities only. Here the chart shows CAMS model values.",
     profileTitle: "Traffic by hour (İBB)",
     weekday: "Weekdays",
     weekend: "Weekends",
@@ -99,6 +101,9 @@ export const en: Strings = {
     dayCount: "Days",
     calendarTitle: "Calendar of unusual days",
     calendarCaption: "Days DBSCAN flagged in the station measurements. Click a day.",
+    calendarCaptionModel:
+      "Days DBSCAN flagged in the CAMS model values (this province has no station series). Click a day.",
+    modelled: "Model (CAMS)",
     methodsTitle: "Methods compared",
     methodsCaption: "Days each method flagged and its overlap with DBSCAN (Jaccard).",
     days: "days",

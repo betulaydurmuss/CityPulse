@@ -136,10 +136,18 @@ function causeText(cause: string | null, t: (key: string) => string): string {
     .join(", ");
 }
 
-function DayDetail({ plate, anomaly }: { plate: number; anomaly: Anomaly }) {
+function DayDetail({
+  plate,
+  anomaly,
+  stations,
+}: {
+  plate: number;
+  anomaly: Anomaly;
+  stations: boolean;
+}) {
   const { t } = useTranslation();
   const format = useFormat();
-  const measured = useAirQuality(plate, "station", anomaly.date, anomaly.date);
+  const measured = useAirQuality(plate, stations ? "station" : "model", anomaly.date, anomaly.date);
   const modelled = useAirQuality(plate, "model", anomaly.date, anomaly.date);
   const weather = useWeather(plate, anomaly.date, anomaly.date);
   const pollutants = [
@@ -171,7 +179,7 @@ function DayDetail({ plate, anomaly }: { plate: number; anomaly: Anomaly }) {
           <dd className="cp-num">{format.number(anomaly.score, 2)}</dd>
         </div>
       </dl>
-      <h4>{t("anomalies.measured")}</h4>
+      <h4>{t(stations ? "anomalies.measured" : "anomalies.modelled")}</h4>
       <Async query={measured} height={60}>
         {(rows) => (
           <dl className="facts facts--row">
@@ -276,7 +284,7 @@ export function Anomalies() {
     <div className="grid">
       <Card
         title={t("anomalies.calendarTitle")}
-        caption={t("anomalies.calendarCaption")}
+        caption={t(pilot.isPilot ? "anomalies.calendarCaption" : "anomalies.calendarCaptionModel")}
         id="calendar"
       >
         <Async query={anomalies} height={300}>
@@ -298,7 +306,7 @@ export function Anomalies() {
       <div className="grid grid--two">
         <Card title={t("anomalies.detailTitle")} id="detail">
           {chosen ? (
-            <DayDetail plate={pilot.plate} anomaly={chosen} />
+            <DayDetail plate={pilot.plate} anomaly={chosen} stations={pilot.isPilot} />
           ) : (
             <Empty>{t("anomalies.pickDay")}</Empty>
           )}

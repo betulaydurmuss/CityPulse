@@ -58,13 +58,13 @@ const AMENITIES = [
   "transit_stops_per_km2",
 ];
 
-function DailyChart({ plate }: { plate: number }) {
+function DailyChart({ plate, stations }: { plate: number; stations: boolean }) {
   const { t } = useTranslation();
   const format = useFormat();
   const [pollutant, setPollutant] = useState<Pollutant>("pm2_5");
   const start = addDays(TODAY, -365);
   const model = useAirQuality(plate, "model", start, TODAY);
-  const station = useAirQuality(plate, "station", start, TODAY);
+  const station = useAirQuality(plate, "station", start, TODAY, stations);
 
   const rows = useMemo(() => {
     const measured = new Map((station.data ?? []).map((d) => [d.date, d[pollutant]]));
@@ -123,16 +123,18 @@ function DailyChart({ plate }: { plate: number }) {
                 dot={false}
                 isAnimationActive={false}
               />
-              <Line
-                type="monotone"
-                dataKey="station"
-                name={t("analysis.station")}
-                stroke="#1b2430"
-                strokeWidth={1.25}
-                dot={false}
-                connectNulls={false}
-                isAnimationActive={false}
-              />
+              {stations && (
+                <Line
+                  type="monotone"
+                  dataKey="station"
+                  name={t("analysis.station")}
+                  stroke="#1b2430"
+                  strokeWidth={1.25}
+                  dot={false}
+                  connectNulls={false}
+                  isAnimationActive={false}
+                />
+              )}
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -396,7 +398,8 @@ export function Analysis() {
   return (
     <div className="grid">
       <Card title={t("analysis.dailyTitle")} caption={t("analysis.dailyCaption")} id="daily">
-        <DailyChart plate={pilot.plate} />
+        <DailyChart plate={pilot.plate} stations={pilot.isPilot} />
+        {!pilot.isPilot && <p className="small muted">{t("analysis.pilotOnly")}</p>}
         <p className="small muted">{t("app.notAdvice")}</p>
       </Card>
       <div className="grid grid--two">
@@ -405,7 +408,11 @@ export function Analysis() {
           caption={t("analysis.distributionCaption")}
           id="dist"
         >
-          <Distributions plate={pilot.plate} />
+          {pilot.isPilot ? (
+            <Distributions plate={pilot.plate} />
+          ) : (
+            <Empty>{t("analysis.pilotOnly")}</Empty>
+          )}
         </Card>
         <Card title={t("analysis.trafficTitle")} id="traffic">
           <Async query={city} height={120}>

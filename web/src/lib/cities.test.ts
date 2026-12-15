@@ -39,3 +39,13 @@ describe("clusterColor", () => {
     expect(clusterColor(null)).toBe(OTHER_HEX);
   });
 });
+
+describe("all provinces", () => {
+  it("has 81 provinces with unique slugs, and the pilots keep their colours", async () => {
+    const { CITIES, cityBySlug } = await import("./cities");
+    expect(CITIES).toHaveLength(81);
+    expect(new Set(CITIES.map((c) => c.slug)).size).toBe(81);
+    expect(cityBySlug("istanbul")?.colorVar).toBe("--cp-city-34");
+    expect(cityBySlug("kahramanmaras")?.isPilot).toBe(false);
+  });
+});

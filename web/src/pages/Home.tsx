@@ -15,7 +15,15 @@ import {
   type FeatureCollectionOf,
   type ProvinceProperties,
 } from "../lib/api";
-import { CITY_HEX, CLUSTER_HEX, PILOTS, fold, pilotByPlate, type Pilot } from "../lib/cities";
+import {
+  CITY_HEX,
+  CLUSTER_HEX,
+  PILOTS,
+  cityByPlate,
+  fold,
+  pilotByPlate,
+  type Pilot,
+} from "../lib/cities";
 import { TODAY } from "../lib/chart";
 import { addDays, aqiBand } from "../lib/stats";
 
@@ -57,12 +65,12 @@ function ProvinceSearch({ cities }: { cities: City[] }) {
       <ul id="province-search-results" className="search__results" aria-live="polite">
         {query.trim() && matches.length === 0 && <li className="muted">{t("home.noMatch")}</li>}
         {matches.map((city) => {
-          const pilot = pilotByPlate(city.plate);
+          const target = cityByPlate(city.plate);
           return (
             <li key={city.plate}>
-              <Link to={pilot ? `/city/${pilot.slug}` : `/compare?a=${String(city.plate)}`}>
+              <Link to={target ? `/city/${target.slug}` : `/compare?a=${String(city.plate)}`}>
                 <span>{city.name}</span>
-                <span className="muted">{pilot ? t("home.open") : t("home.compareLink")}</span>
+                <span className="muted">{target ? t("home.open") : t("home.compareLink")}</span>
               </Link>
             </li>
           );
@@ -150,6 +158,18 @@ function TurkeyMap({
       const plate = event.features?.[0]?.properties["plate"] as number | undefined;
       const pilot = plate === undefined ? undefined : pilotByPlate(plate);
       if (pilot) void navigate(`/city/${pilot.slug}`);
+    });
+    map.on("click", "province-fill", (event) => {
+      const plate = event.features?.[0]?.properties["plate"] as number | undefined;
+      const target = plate === undefined ? undefined : cityByPlate(plate);
+      // A pilot dot sits on top of its province; let the dot's handler win.
+      if (target && !target.isPilot) void navigate(`/city/${target.slug}`);
+    });
+    map.on("mouseenter", "province-fill", () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+    map.on("mouseleave", "province-fill", () => {
+      map.getCanvas().style.cursor = "";
     });
     map.on("mouseenter", "pilot-dots", () => {
       map.getCanvas().style.cursor = "pointer";

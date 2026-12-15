@@ -84,6 +84,8 @@ export const tr = {
     rushSpeed: "Zirve saat hızı",
     trafficSource: "TomTom Traffic Index 2025",
     noTraffic: "Bu şehir TomTom Traffic Index'te yer almıyor.",
+    pilotOnly:
+      "İstasyon ölçümleri yalnızca altı pilot şehir için toplandı. Bu ilde grafik CAMS model değerlerini gösterir.",
     profileTitle: "Saate göre trafik (İBB)",
     weekday: "Hafta içi",
     weekend: "Hafta sonu",
@@ -97,6 +99,9 @@ export const tr = {
     dayCount: "Gün sayısı",
     calendarTitle: "Olağan dışı günler takvimi",
     calendarCaption: "DBSCAN'in istasyon ölçümlerinde işaretlediği günler. Bir güne tıklayın.",
+    calendarCaptionModel:
+      "DBSCAN'in CAMS model değerlerinde işaretlediği günler (bu ilde istasyon serisi yok). Bir güne tıklayın.",
+    modelled: "Model (CAMS)",
     methodsTitle: "Yöntemlerin karşılaştırması",
     methodsCaption: "Her yöntemin işaretlediği gün sayısı ve DBSCAN ile örtüşme (Jaccard).",
     days: "gün",

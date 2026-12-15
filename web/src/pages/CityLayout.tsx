@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useParams } from "react-router";
 
 import { Empty } from "../components/States";
-import { pilotBySlug } from "../lib/cities";
+import { cityBySlug } from "../lib/cities";
 
 const TABS = [
   { path: "", key: "explore" },
@@ -16,7 +16,7 @@ const TABS = [
 export function CityLayout() {
   const { t } = useTranslation();
   const { slug } = useParams();
-  const pilot = pilotBySlug(slug);
+  const pilot = cityBySlug(slug);
 
   if (!pilot) {
     return (

@@ -34,7 +34,7 @@ import {
   type FeatureCollectionOf,
   type ProvinceProperties,
 } from "../lib/api";
-import { CLUSTER_HEX, clusterColor, pilotByPlate } from "../lib/cities";
+import { CLUSTER_HEX, cityByPlate, clusterColor } from "../lib/cities";
 import { percentile } from "../lib/stats";
 import { AXIS, GRID, legendText } from "../lib/chart";
 
@@ -226,10 +226,10 @@ function Similar({ city }: { city: CityDetail }) {
       <h3 className="chart-title">{t("compare.similarTitle", { city: city.name })}</h3>
       <ol className="rank-list">
         {city.similar.map((s) => {
-          const pilot = pilotByPlate(s.plate);
+          const target = cityByPlate(s.plate);
           return (
             <li key={s.plate}>
-              {pilot ? <Link to={`/city/${pilot.slug}`}>{s.name}</Link> : <span>{s.name}</span>}
+              {target ? <Link to={`/city/${target.slug}`}>{s.name}</Link> : <span>{s.name}</span>}
               <span className="cp-num muted small">
                 {t("compare.distance")} {format.number(s.distance, 2)}
               </span>

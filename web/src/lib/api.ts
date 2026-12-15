@@ -255,12 +255,14 @@ export const useAirQuality = (
   source: "model" | "station",
   start?: string,
   end?: string,
+  enabled = true,
 ) =>
-  useApi<AirQualityDay[]>(["air", plate], `/cities/${String(plate)}/air-quality`, {
-    source,
-    start,
-    end,
-  });
+  useApi<AirQualityDay[]>(
+    ["air", plate],
+    `/cities/${String(plate)}/air-quality`,
+    { source, start, end },
+    enabled,
+  );
 
 export const useWeather = (plate: number, start?: string, end?: string) =>
   useApi<WeatherDay[]>(["weather", plate], `/cities/${String(plate)}/weather`, { start, end });

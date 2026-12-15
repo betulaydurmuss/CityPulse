@@ -4,7 +4,7 @@ import { Link } from "react-router";
 
 import { useFormat } from "../i18n";
 import { DIMENSIONS, type ProvinceScore } from "../lib/api";
-import { CITY_HEX, pilotByPlate, PILOTS } from "../lib/cities";
+import { CITY_HEX, cityByPlate, pilotByPlate, PILOTS } from "../lib/cities";
 import { EQUAL_WEIGHTS, rankProvinces, type Weights } from "../lib/ranking";
 
 /** Decision support: weight the five dimensions and rank the 81 provinces. */
@@ -96,6 +96,7 @@ function RankRow({
 }) {
   const { t } = useTranslation();
   const pilot = pilotByPlate(plate);
+  const city = cityByPlate(plate);
   return (
     <li className="ranking__row">
       <span className="cp-num ranking__rank">{t("report.place", { rank })}</span>
@@ -103,7 +104,7 @@ function RankRow({
         {pilot && (
           <span className="swatch" style={{ background: CITY_HEX[plate] }} aria-hidden="true" />
         )}
-        {pilot ? <Link to={`/city/${pilot.slug}/report`}>{name}</Link> : name}
+        {city ? <Link to={`/city/${city.slug}/report`}>{name}</Link> : name}
       </span>
       <span className="cp-num">{score}</span>
     </li>
