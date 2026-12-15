@@ -66,7 +66,7 @@ for (const [lang, s] of Object.entries(LANGS) as [keyof typeof LANGS, Strings][]
       }
       await page.getByLabel(s.home.search).fill("konya");
       await expect(
-        page.getByRole("link", { name: new RegExp(`Konya.*${s.home.compareLink}`) }),
+        page.getByRole("link", { name: new RegExp(`Konya.*${s.home.open}`) }),
       ).toBeVisible();
       await page.getByLabel(s.home.search).fill("zzz");
       await expect(page.getByText(s.home.noMatch)).toBeVisible();
@@ -140,7 +140,7 @@ test("an empty series shows the empty state", async ({ page }) => {
 });
 
 test("an unknown city and an unknown page say so", async ({ page }) => {
-  await open(page, "tr", "/city/konya");
+  await open(page, "tr", "/city/atlantis");
   await expect(page.getByText(tr.state.unknownCity)).toBeVisible();
   await page.goto("/nowhere");
   await expect(page.getByRole("heading", { name: tr.state.notFound })).toBeVisible();
@@ -170,4 +170,19 @@ test("the ranking follows the weights", async ({ page }) => {
   await expect(first).not.toHaveText(before ?? "");
   await card.getByRole("button", { name: en.report.resetWeights }).click();
   await expect(first).toHaveText(before ?? "");
+});
+
+test("a province outside the pilots has its pages, with station data marked pilot-only", async ({
+  page,
+}) => {
+  const errors = await open(page, "tr", "/city/konya");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Konya");
+  await page.getByRole("link", { name: tr.nav.analysis }).click();
+  await expect(page.getByText(tr.analysis.pilotOnly).first()).toBeVisible();
+  await page.getByRole("link", { name: tr.nav.anomalies }).click();
+  await expect(page.getByText(tr.anomalies.calendarCaptionModel)).toBeVisible();
+  await page.getByRole("link", { name: tr.nav.forecast }).click();
+  await page.getByRole("link", { name: tr.nav.report }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Konya");
+  expect(errors).toEqual([]);
 });
