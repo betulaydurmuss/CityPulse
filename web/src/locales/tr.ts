@@ -27,17 +27,18 @@ export const tr = {
     notFound: "Sayfa bulunamadı",
     backHome: "Ana sayfaya dön",
     unknownCity:
-      "Bu şehir için ayrıntılı sayfa yok. Pilot şehirler: İstanbul, Ankara, İzmir, Bursa, Antalya, Eskişehir.",
+      "Bu adla bir il bulunamadı. Ana sayfadaki aramadan 81 ilin her birine ulaşabilirsiniz.",
   },
   home: {
     title: "Türkiye şehirlerini keşfet, analiz et, karşılaştır",
-    lead: "Altı pilot şehrin yerleri, havası, benzer illeri ve önümüzdeki yedi günü tek yerde.",
+    lead: "81 ilin yerleri, havası, benzer illeri ve önümüzdeki yedi günü tek yerde. Altı pilot şehirde istasyon ve trafik analizleri de var.",
     search: "İl ara",
     searchPlaceholder: "Ör. Eskişehir, Konya…",
     noMatch: "Eşleşen il yok.",
     pilotsTitle: "Pilot şehirler",
     mapTitle: "Türkiye haritası",
-    mapCaption: "Renkler 81 ilin kümesini gösterir; işaretli altı şehrin ayrıntılı sayfası vardır.",
+    mapCaption:
+      "Renkler 81 ilin kümesini gösterir. Bir ile tıklayınca sayfası açılır; işaretli altı şehir pilot şehirlerdir.",
     population: "Nüfus",
     currentAqi: "Son AQI",
     cluster: "Küme",

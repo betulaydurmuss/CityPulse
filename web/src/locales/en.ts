@@ -28,18 +28,18 @@ export const en: Strings = {
     notFound: "Page not found",
     backHome: "Back to the home page",
     unknownCity:
-      "There is no detailed page for this city. Pilot cities: İstanbul, Ankara, İzmir, Bursa, Antalya, Eskişehir.",
+      "No province has this name. The search on the home page reaches each of the 81 provinces.",
   },
   home: {
     title: "Explore, analyse and compare Turkish cities",
-    lead: "Places, air, similar provinces and the next seven days for six pilot cities, in one place.",
+    lead: "Places, air, similar provinces and the next seven days for all 81 provinces, in one place. The six pilot cities add station and traffic analyses.",
     search: "Search provinces",
     searchPlaceholder: "e.g. Eskişehir, Konya…",
     noMatch: "No province matches.",
     pilotsTitle: "Pilot cities",
     mapTitle: "Map of Turkey",
     mapCaption:
-      "Colours show the cluster of each of the 81 provinces; the six marked cities have detailed pages.",
+      "Colours show the cluster of each of the 81 provinces. Click a province to open its page; the six marked cities are the pilots.",
     population: "Population",
     currentAqi: "Latest AQI",
     cluster: "Cluster",
